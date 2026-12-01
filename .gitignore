@@ -1,0 +1,14 @@
+# Ambiente local de desenvolvimento: venv, caches, dados e configurações do simulador,
+# capturas de teste e pacote gerado. Nunca enviar (pode conter servidores e senhas).
+.dev/
+
+# Python
+__pycache__/
+*.pyc
+
+# Dados que o app cria no console (não devem estar no projeto)
+config.json
+retrohub.db
+retrohub.db-*
+*.log
+retrohub-probe.txt

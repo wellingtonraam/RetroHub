@@ -1,0 +1,9 @@
+# Scripts e código rodam no Linux do console: sempre fim de linha LF
+*.sh   text eol=lf
+*.py   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.ps1  text eol=crlf
+
+*.ttf  binary
+*.png  binary
