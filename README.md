@@ -1,6 +1,33 @@
 # RetroHub
 
-Hub de descoberta, download e instalação de jogos retrô que roda direto no R36H/R46H com R4XX-OS (ArkOS), em 1024×768.
+Hub de descoberta, download e instalação de jogos retrô que roda **direto no console**: R36H/R46H com R4XX-OS ou ArkOS (RK3326, 1024×768). É uma "loja" de jogos retrô no estilo do Hydra, com a identidade visual do OldBits.
+
+![RetroHub - Início](docs/img/01-inicio.png)
+
+| Explorar | Página do jogo |
+|---|---|
+| ![Explorar](docs/img/02-explorar.png) | ![Página do jogo](docs/img/04-pagina-do-jogo.png) |
+| **Downloads** | **Servidor Samba** |
+| ![Downloads](docs/img/17-downloads-progresso.png) | ![Samba](docs/img/11-servidores-samba.png) |
+
+### 👉 [Tutorial completo com fotos](docs/TUTORIAL.md)
+
+O que o RetroHub faz:
+
+- **Catálogo com capas**, filtros por plataforma e gênero, destaques e jogos recentes, imagens em tela cheia.
+- **Fontes como no Hydra:** listas JSON, Homebrew Hub (mais de 1.200 homebrews livres) e **seu servidor Samba**. Pesquisa unificada que junta o mesmo jogo de fontes diferentes.
+- **Capa e screenshots pelo nome do arquivo**, mesmo fora do padrão (`Super Mario World (U) [!].smc`).
+- **Downloads** com fila, progresso, pausa, retomada e checksum.
+- **Instalação** na pasta certa, sem sobrescrever, com desinstalação. Você escolhe por plataforma se compactados são extraídos.
+- **Controles**: assistente de mapeamento, teclado virtual, temas e atualização da biblioteca do EmulationStation.
+
+Instalação rápida: copie `RetroHub.sh` e a pasta `RetroHub/` (gerados por `tools/package.ps1`) para `/roms/tools/` e abra **Start → Opções → Tools → RetroHub**. Detalhes no [tutorial](docs/TUTORIAL.md#1-instalação-no-console).
+
+> As fontes padrão trazem só conteúdo de distribuição livre. Adicione apenas fontes de conteúdo que você tem direito de baixar.
+
+---
+
+## Documentação técnica
 
 - Arquitetura e investigação: [docs/01-investigacao-e-arquitetura.md](docs/01-investigacao-e-arquitetura.md)
 - Stack: Python 3 (≥ 3.6) + SDL2 via PySDL2 vendorizado (`app/vendor/sdl2`), sem dependências instaladas no sistema.
