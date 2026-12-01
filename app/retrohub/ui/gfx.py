@@ -4,6 +4,7 @@ Tudo é desenhado na GPU (texturas + retângulos). Texto é renderizado em branc
 uma única vez por (fonte, tamanho, texto) e colorido via color mod, com cache LRU.
 Cantos arredondados usam texturas de círculo geradas uma vez por raio.
 """
+from ..i18n import _, tr
 import ctypes
 import logging
 import os
@@ -38,11 +39,12 @@ class Gfx(object):
             path = os.path.join(self.fonts_dir, name)
             f = ttf.TTF_OpenFont(path.encode("utf-8"), size)
             if not f:
-                raise RuntimeError("fonte %s: %s" % (path, ttf.TTF_GetError()))
+                raise RuntimeError(_("fonte %s: %s") % (path, ttf.TTF_GetError()))
             self._fonts[key] = f
         return f
 
     def measure(self, text, font, size):
+        text = tr(text)
         if not text:
             return 0, ttf.TTF_FontHeight(self.font(font, size))
         w, h = ctypes.c_int(), ctypes.c_int()
@@ -75,6 +77,7 @@ class Gfx(object):
         return "…" + text[lo:]
 
     def wrap(self, text, font, size, max_w):
+        text = tr(text)
         lines = []
         for para in text.split("\n"):
             words = para.split(" ")
@@ -104,7 +107,7 @@ class Gfx(object):
         sdl2.SDL_FreeSurface(surf)
         self._text[key] = entry
         if len(self._text) > TEXT_CACHE_MAX:
-            _, old = self._text.popitem(last=False)
+            __, old = self._text.popitem(last=False)
             sdl2.SDL_DestroyTexture(old[0])
         return entry
 
@@ -112,6 +115,7 @@ class Gfx(object):
         """Desenha texto e retorna a largura desenhada. cut="start" corta o começo."""
         if not text:
             return 0
+        text = tr(text)
         if max_w is not None:
             if cut == "start":
                 text = self.ellipsize_start(text, font, size, max_w)
@@ -339,7 +343,7 @@ class Gfx(object):
             sdl2.SDL_RenderSetClipRect(self.r, None)
 
     def destroy(self):
-        for tex, _, _ in self._text.values():
+        for tex, __, __ in self._text.values():
             sdl2.SDL_DestroyTexture(tex)
         for tex in list(self._circles.values()) + list(self._grad.values()):
             sdl2.SDL_DestroyTexture(tex)

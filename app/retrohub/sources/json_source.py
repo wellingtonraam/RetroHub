@@ -15,6 +15,7 @@ Formato aceito:
   ]
 }
 """
+from ..i18n import _
 import hashlib
 import json
 
@@ -54,10 +55,10 @@ def _hash(v):
 def parse(data, source_url=""):
     """Converte o JSON da fonte em (nome, itens, ignorados)."""
     if not isinstance(data, dict):
-        raise ValueError("O arquivo não é um objeto JSON de fonte.")
+        raise ValueError(_("O arquivo não é um objeto JSON de fonte."))
     downloads = data.get("downloads")
     if not isinstance(downloads, list):
-        raise ValueError("Fonte inválida: falta a lista \"downloads\".")
+        raise ValueError(_("Fonte inválida: falta a lista \"downloads\"."))
     default_platform = titles.platform_from_name(data.get("platform"), ALIASES)
     items, skipped, seen = [], 0, set()
     for d in downloads[:MAX_ITEMS]:
@@ -105,24 +106,24 @@ def parse(data, source_url=""):
 
 def fetch(src, store, report, full=True, sink=None):
     from . import FetchResult
-    report("Baixando lista…", None)
+    report(_("Baixando lista…"), None)
     resp = net.get(src["url"], etag=src.get("etag"), last_modified=src.get("last_modified"))
     if resp.not_modified:
         return FetchResult(not_modified=True)
-    report("Lendo %d KB…" % (len(resp.body) // 1024), 0.5)
+    report(_("Lendo %d KB…") % (len(resp.body) // 1024), 0.5)
     try:
         data = json.loads(resp.body.decode("utf-8-sig"))
     except ValueError as e:
-        raise ValueError("JSON inválido: %s" % e)
+        raise ValueError(_("JSON inválido: %s") % e)
     name, items, skipped = parse(data, src["url"])
     headers = resp.headers or {}
     if sink is None:
-        report("%d itens" % len(items), 1.0)
+        report(_("%d itens") % len(items), 1.0)
         return FetchResult(items=items, name=name, etag=headers.get("ETag"),
                            last_modified=headers.get("Last-Modified"), skipped=skipped)
     for i in range(0, len(items), BATCH):
         sink(items[i:i + BATCH])
-        report("%d de %d itens" % (min(i + BATCH, len(items)), len(items)), min(1.0, (i + BATCH) / float(len(items))))
+        report(_("%d de %d itens") % (min(i + BATCH, len(items)), len(items)), min(1.0, (i + BATCH) / float(len(items))))
     res = FetchResult(name=name, etag=headers.get("ETag"), last_modified=headers.get("Last-Modified"),
                       skipped=skipped)
     res.streamed = True

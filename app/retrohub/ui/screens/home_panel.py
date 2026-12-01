@@ -1,4 +1,5 @@
 """Aba Início: destaque, adicionados recentemente e plataformas do console."""
+from ...i18n import _
 import time
 
 from . import Panel
@@ -130,10 +131,10 @@ class HomePanel(Panel):
         g.rrect(x, y, w, h, 18, T.PANEL)
         if not self.featured:
             g.gradient_v(x + 2, y + 2, w - 4, h - 4, T.a(T.ACCENT, 60), T.a(T.ACCENT2, 10))
-            g.text("BEM-VINDO AO", x + 36, y + 40, T.FONT_PIXEL, 16, T.ACCENT2)
+            g.text(_("BEM-VINDO AO"), x + 36, y + 40, T.FONT_PIXEL, 16, T.ACCENT2)
             g.text("RETROHUB", x + 36, y + 72, T.FONT_PIXEL, 40, T.TEXT)
-            msg = "Carregando destaques…" if self.busy else \
-                "Sincronize uma fonte na aba Fontes para ver jogos aqui."
+            msg = _("Carregando destaques…") if self.busy else \
+                _("Sincronize uma fonte na aba Fontes para ver jogos aqui.")
             g.text(msg, x + 36, y + 140, T.FONT_BODY, 20, T.MUTED)
             return
         r = self.featured[self.feat_idx]
@@ -150,7 +151,7 @@ class HomePanel(Panel):
         g.rect(x + 14, y, w - 520 - 14, h, T.PANEL)
         cards.cover(g, self.app, r, x + 20, y + 20, 150, h - 40, radius=12)
         tx = x + 192
-        g.text("EM DESTAQUE", tx, y + 26, T.FONT_PIXEL, 12, T.ACCENT2)
+        g.text(_("EM DESTAQUE"), tx, y + 26, T.FONT_PIXEL, 12, T.ACCENT2)
         g.text(r.title, tx, y + 50, T.FONT_BOLD, 30, T.TEXT, max_w=w - 230)
         px = tx + cards.platform_tag(g, tx, y + 96, r.platform, h=24) + 10
         meta = " · ".join(s for s in (r.extra.get("developer"), r.extra.get("year")) if s)
@@ -171,8 +172,8 @@ class HomePanel(Panel):
         self._draw_hero(g, x, y, w, 228)
         # recentes
         ry = y + 244
-        g.text("Adicionados recentemente", x + 4, ry, T.FONT_SEMI, 21, T.TEXT)
-        stage = "ETAPA %d DE 7" % STAGE
+        g.text(_("Adicionados recentemente"), x + 4, ry, T.FONT_SEMI, 21, T.TEXT)
+        stage = _("ETAPA %d DE 7") % STAGE
         g.text(stage, x + w - 4, ry + 4, T.FONT_PIXEL, 10, T.DIM, align="right")
         cy = ry + 38
         if self.recent:
@@ -185,13 +186,13 @@ class HomePanel(Panel):
                                 selected=(self.row == 1 and i == self.rec_idx))
             g.pop_clip()
         else:
-            g.text("Nenhum jogo ainda.", x + 4, cy + 20, T.FONT_BODY, 18, T.DIM)
+            g.text(_("Nenhum jogo ainda."), x + 4, cy + 20, T.FONT_BODY, 18, T.DIM)
         # plataformas
         py = cy + CARD_H + 18
         reg = self.app.platforms
         folders = reg.ordered()
-        g.text("Seu console", x + 4, py, T.FONT_SEMI, 18, T.TEXT)
-        g.text("%d de %d plataformas" % (reg.found_count(), len(folders)), x + 140, py + 2, T.FONT_BODY, 15,
+        g.text(_("Seu console"), x + 4, py, T.FONT_SEMI, 18, T.TEXT)
+        g.text(_("%d de %d plataformas") % (reg.found_count(), len(folders)), x + 140, py + 2, T.FONT_BODY, 15,
                T.MUTED)
         chip_y = py + 28
         cw = (w - 11 * 6) // 12
@@ -208,5 +209,5 @@ class HomePanel(Panel):
 
     def hints(self):
         if self.row == 2:
-            return [("A", "Pastas"), ("ESQ/DIR", "Plataforma")]
-        return [("A", "Ver jogo"), ("ESQ/DIR", "Navegar")]
+            return [("A", _("Pastas")), ("ESQ/DIR", _("Plataforma"))]
+        return [("A", _("Ver jogo")), ("ESQ/DIR", _("Navegar"))]

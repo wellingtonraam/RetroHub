@@ -3,6 +3,7 @@
 A: digita a tecla · B: apaga · Y: espaço · X: maiúsculas/minúsculas
 START: confirma · SELECT: cancela. No simulador o teclado físico também digita.
 """
+from ...i18n import _
 from . import Screen
 from .. import theme as T
 
@@ -35,14 +36,14 @@ class OnScreenKeyboard(Screen):
     # ------------------------------------------------------------ helpers
     def _special_index(self, col):
         acc = 0
-        for i, (_, span, _) in enumerate(SPECIAL):
+        for i, (__, span, __) in enumerate(SPECIAL):
             if col < acc + span:
                 return i
             acc += span
         return len(SPECIAL) - 1
 
     def _special_start(self, idx):
-        return sum(s for _, s, _ in SPECIAL[:idx])
+        return sum(s for __, s, __ in SPECIAL[:idx])
 
     def _type(self, ch):
         if len(self.value) < self.max_len:
@@ -126,7 +127,7 @@ class OnScreenKeyboard(Screen):
         tw = g.text(shown, bx + pad + 18, fy + 28, T.FONT_SEMI, 26, T.TEXT, valign="middle")
         g.rect(bx + pad + 20 + tw, fy + 14, 3, 28, T.ACCENT)
         if not self.value:
-            g.text("Digite aqui…", bx + pad + 30, fy + 28, T.FONT_BODY, 22, T.DIM, valign="middle")
+            g.text(_("Digite aqui…"), bx + pad + 30, fy + 28, T.FONT_BODY, 22, T.DIM, valign="middle")
 
         gy = fy + 56 + 18
         for r, keys in enumerate(self.rows):
@@ -152,5 +153,5 @@ class OnScreenKeyboard(Screen):
             col += span
 
     def hints(self):
-        return [("A", "Digitar"), ("B", "Apagar"), ("Y", "Espaço"), ("X", "Aa"),
-                ("START", "OK"), ("SELECT", "Cancelar")]
+        return [("A", _("Digitar")), ("B", _("Apagar")), ("Y", _("Espaço")), ("X", "Aa"),
+                ("START", "OK"), ("SELECT", _("Cancelar"))]

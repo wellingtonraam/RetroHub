@@ -1,4 +1,5 @@
 """Diálogos modais: confirmação e menu de ações."""
+from ...i18n import _
 import os
 
 from . import Screen
@@ -46,7 +47,7 @@ class ActionMenu(Screen):
         g.rect(0, 0, T.W, T.H, (0, 0, 0, 160))
         w = 760
         info = self._info_lines(g, w - 232)
-        info_h = sum(len(lines) for _, lines, _ in info) * 26 + len(info) * 4
+        info_h = sum(len(lines) for __, lines, __ in info) * 26 + len(info) * 4
         h = 96 + info_h + (16 if self.info else 0) + len(self.menu.items) * self.menu.item_h + 20
         x, y = (T.W - w) // 2, max(20, (T.H - T.FOOTER_H - h) // 2)
         g.rrect(x, y, w, h, 18, T.PANEL)
@@ -67,7 +68,7 @@ class ActionMenu(Screen):
         self.menu.draw(g, x + 16, ly, w - 32, len(self.menu.items) * self.menu.item_h)
 
     def hints(self):
-        return [("A", "Selecionar"), ("B", "Voltar")]
+        return [("A", _("Selecionar")), ("B", _("Voltar"))]
 
 
 class ConfirmDialog(Screen):
@@ -121,4 +122,4 @@ class ConfirmDialog(Screen):
                    T.ON_ACCENT if sel else T.TEXT, align="center", valign="middle")
 
     def hints(self):
-        return [("A", "Confirmar"), ("B", "Voltar")]
+        return [("A", _("Confirmar")), ("B", _("Voltar"))]

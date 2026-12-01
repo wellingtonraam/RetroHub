@@ -1,4 +1,5 @@
 """Aba Pesquisa: campo de busca, filtro por plataforma e resultados agrupados."""
+from ...i18n import _, plural
 from . import Panel
 from .osk import OnScreenKeyboard
 from .. import cards
@@ -53,7 +54,7 @@ class SearchPanel(Panel):
             self.busy = False
             if isinstance(result, Exception):
                 self.results = []
-                self.app.toast("Erro na pesquisa: %s" % result)
+                self.app.toast(_("Erro na pesquisa: %s") % result)
                 return
             self.results, self.elapsed = result
             self.sel = 0
@@ -73,7 +74,7 @@ class SearchPanel(Panel):
     # ------------------------------------------------------------ input
     def on_action(self, action):
         if action == "x" or (action == "a" and self.focus == "field"):
-            self.app.push(OnScreenKeyboard(self.app, "Pesquisar jogos", self._typed, self.query))
+            self.app.push(OnScreenKeyboard(self.app, _("Pesquisar jogos"), self._typed, self.query))
             return True
         if action == "y" and self.query:
             self.query = ""
@@ -125,7 +126,7 @@ class SearchPanel(Panel):
         if self.query:
             g.text(self.query, x + 24, y + 30, T.FONT_SEMI, 24, T.TEXT, valign="middle", max_w=w - 220)
         else:
-            g.text("Pesquisar em todas as fontes…", x + 24, y + 30, T.FONT_BODY, 22, T.DIM, valign="middle")
+            g.text(_("Pesquisar em todas as fontes…"), x + 24, y + 30, T.FONT_BODY, 22, T.DIM, valign="middle")
         W.button_glyph(g, x + w - 52, y + 16, "X")
 
         # filtros
@@ -135,8 +136,8 @@ class SearchPanel(Panel):
         start = max(0, self.filter_idx - 7)
         for i in range(start, len(FILTERS)):
             pid = FILTERS[i]
-            label = "Todas" if pid is None else BY_ID[pid].short
-            tw, _ = g.measure(label, T.FONT_SEMI, 17)
+            label = _("Todas") if pid is None else BY_ID[pid].short
+            tw, __ = g.measure(label, T.FONT_SEMI, 17)
             cw = tw + 28
             if cx + cw > x + w:
                 break
@@ -154,15 +155,15 @@ class SearchPanel(Panel):
         ry0 = fy + 50
         rh = h - (ry0 - y)
         W.panel(g, x, ry0, w, rh)
-        head = "Pesquisando…" if self.busy else (
-            ("%d resultado%s" % (len(self.results), "" if len(self.results) == 1 else "s")) if self.query
-            else "Adicionados recentemente")
+        head = _("Pesquisando…") if self.busy else (
+            plural(len(self.results), "%d resultado", "%d resultados") if self.query
+            else _("Adicionados recentemente"))
         if not self.busy and self.results:
             head += "  ·  %.0f ms" % (self.elapsed * 1000)
         g.text(head, x + 20, ry0 + 12, T.FONT_SEMI, 17, T.MUTED)
         if not self.results and not self.busy:
-            msg = ("Nenhum jogo encontrado. Tente outro nome ou outra plataforma." if self.query
-                   else "Nenhum jogo nas fontes ativas. Vá em Fontes para sincronizar.")
+            msg = (_("Nenhum jogo encontrado. Tente outro nome ou outra plataforma.") if self.query
+                   else _("Nenhum jogo nas fontes ativas. Vá em Fontes para sincronizar."))
             g.text(msg, x + w // 2, ry0 + rh // 2, T.FONT_BODY, 20, T.DIM, align="center")
             return
         list_y = ry0 + 40
@@ -182,7 +183,7 @@ class SearchPanel(Panel):
             cards.cover(g, self.app, r, x + 22, iy + 5, 70, self.ROW_H - 16, radius=8)
             g.text(r.title, x + 108, iy + 8, T.FONT_SEMI, 22, T.TEXT, max_w=w - 280)
             tw = cards.platform_tag(g, x + 108, iy + 38, r.platform, h=20)
-            bits = ["%d opç%s" % (len(r.options), "ão" if len(r.options) == 1 else "ões"), ", ".join(r.sources)]
+            bits = [plural(len(r.options), "%d opção", "%d opções"), ", ".join(r.sources)]
             dev = r.extra.get("developer")
             if dev:
                 bits.append(dev)
@@ -198,7 +199,7 @@ class SearchPanel(Panel):
 
     def hints(self):
         if self.focus == "filter":
-            return [("ESQ/DIR", "Plataforma"), ("X", "Digitar")]
+            return [("ESQ/DIR", _("Plataforma")), ("X", _("Digitar"))]
         if self.focus == "results":
-            return [("A", "Abrir"), ("X", "Digitar"), ("Y", "Limpar")]
-        return [("A", "Digitar"), ("Y", "Limpar")]
+            return [("A", _("Abrir")), ("X", _("Digitar")), ("Y", _("Limpar"))]
+        return [("A", _("Digitar")), ("Y", _("Limpar"))]

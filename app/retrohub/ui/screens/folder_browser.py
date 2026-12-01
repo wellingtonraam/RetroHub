@@ -1,4 +1,5 @@
 """Navegador de pastas (somente leitura) para escolher um diretório com o controle."""
+from ...i18n import _
 import os
 
 from . import Screen
@@ -37,7 +38,7 @@ class FolderBrowser(Screen):
             names += files
             self.error = None
         except OSError as e:
-            self.error = "Não foi possível abrir: %s" % e.strerror
+            self.error = _("Não foi possível abrir: %s") % e.strerror
             return
         self.path = path
         self.entries = ([".."] if self._can_go_up() else []) + names
@@ -57,7 +58,7 @@ class FolderBrowser(Screen):
 
     def _pick(self):
         if not os.access(self.path, os.W_OK):
-            self.app.toast("Essa pasta é somente leitura.")
+            self.app.toast(_("Essa pasta é somente leitura."))
             return
         path = self.path
         self.app.pop()
@@ -107,7 +108,7 @@ class FolderBrowser(Screen):
             g.text(self.error, x + 24, y + 20, T.FONT_SEMI, 18, T.ERR, max_w=w - 48)
             y += 30
         if not self.entries:
-            g.text("Nenhuma subpasta aqui.", x + 24, y + 24, T.FONT_BODY, 20, T.MUTED)
+            g.text(_("Nenhuma subpasta aqui."), x + 24, y + 24, T.FONT_BODY, 20, T.MUTED)
             return
         visible = (h - 16) // self.ROW_H
         if self.sel < self.scroll:
@@ -136,5 +137,5 @@ class FolderBrowser(Screen):
 
     def hints(self):
         if self.file_exts:
-            return [("A", "Abrir / escolher"), ("B", "Voltar"), ("SELECT", "Cancelar")]
-        return [("A", "Abrir"), ("START", "Usar esta pasta"), ("B", "Voltar"), ("SELECT", "Cancelar")]
+            return [("A", _("Abrir / escolher")), ("B", _("Voltar")), ("SELECT", _("Cancelar"))]
+        return [("A", _("Abrir")), ("START", _("Usar esta pasta")), ("B", _("Voltar")), ("SELECT", _("Cancelar"))]

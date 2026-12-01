@@ -1,5 +1,7 @@
 # Tutorial do RetroHub
 
+🌐 **Português** · [English](TUTORIAL.en.md)
+
 O RetroHub é uma "loja" de jogos retrô que roda **direto no console** (R36H/R46H com R4XX-OS ou ArkOS, tela 1024×768). Você pesquisa, vê capa e informações, baixa e instala o jogo na pasta certa sem precisar de computador.
 
 > As imagens deste tutorial foram tiradas no simulador do RetroHub para Windows (por isso aparece a etiqueta **SIMULADOR** no topo). No console a tela é a mesma. Os jogos que aparecem são homebrews livres do [Homebrew Hub](https://hh.gbdev.io).
@@ -47,6 +49,10 @@ O RetroHub é uma "loja" de jogos retrô que roda **direto no console** (R36H/R4
 3. No EmulationStation, abra **Start → Opções → Tools → RetroHub**.
 
 Na primeira vez, o RetroHub:
+
+- pergunta o idioma (português ou inglês), que depois pode ser trocado em **Ajustes → Idioma / Language**;
+
+  ![Escolha de idioma](img/31-idioma.png)
 
 - detecta as pastas de ROMs pelo `es_systems.cfg`;
 - registra a fonte **Homebrew Hub**, com mais de 1.200 jogos livres de GB, GBC, GBA e NES, e começa a sincronizar em segundo plano. Os jogos começam a aparecer em poucos segundos.
@@ -432,6 +438,7 @@ O EmulationStation só vê jogos novos depois de reiniciar. Ao sair do RetroHub 
 | Teste de controle | ver sinais crus e ações |
 | Informações do sistema | versões, vídeo, RAM, bateria, rede, pastas e controles conectados |
 | Pastas de ROMs | ver e ajustar a pasta de cada plataforma |
+| Idioma / Language | português ou inglês; troca na hora, sem reiniciar |
 | Tema | Matrix, Escuro, Ondas, Neon ([seção 16](#16-temas)) |
 | Cache de imagens | uso, limite, limpar |
 | Instalação automática | ligada/desligada |
@@ -518,7 +525,12 @@ O RetroHub roda no Windows numa janela de 1024×768, com o teclado no lugar dos 
 | `test_sync.py` | velocidade da sincronização (rede real) |
 | `test_smb.py` | Samba: leitura do smbclient, SMBrowser e SMB real via `\\localhost\D$` |
 | `test_thumbs.py` | capa pelo nome do arquivo (15 nomes reais) |
-| `docs_shots.py` | gera as imagens deste tutorial |
+| `docs_shots.py pt` / `en` | gera as imagens deste tutorial em cada idioma |
+| `check_i18n.py` | confere as traduções |
 | `package.ps1` | monta a pasta para copiar para `/roms/tools` |
 
 Arquitetura e decisões técnicas: [docs/01-investigacao-e-arquitetura.md](01-investigacao-e-arquitetura.md).
+
+**Tradução:** os textos do app estão em português no código e são traduzidos pelo catálogo `app/retrohub/lang_en.py`. Para um texto novo, envolva-o com `_()` e acrescente a tradução. O `tools/check_i18n.py` mostra o que falta.
+
+**Licença:** [MIT](../LICENSE). Você pode usar, modificar e redistribuir o RetroHub, mantendo o aviso de autoria.

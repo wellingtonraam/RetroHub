@@ -3,6 +3,7 @@
 O assistente lê eventos brutos do joystick (botão, hat ou eixo), então funciona
 mesmo quando o SDL não conhece o controle (caso do "GO-Super Gamepad").
 """
+from ...i18n import _
 import time
 
 from . import Screen
@@ -97,7 +98,7 @@ class ControllerWizard(Screen):
             entry = {"type": "axis", "index": index, "sign": sign}
 
         if sig in self.used:
-            self._say("Esse botão já foi usado. Pressione outro.")
+            self._say(_("Esse botão já foi usado. Pressione outro."))
             self.app.request_redraw()
             return True
         self.wait_release = sig[:2]
@@ -116,7 +117,7 @@ class ControllerWizard(Screen):
         self.used.add(sig)
         if step in ("stick_up", "stick_right"):
             if entry["type"] != "axis":
-                self._say("Use o analógico (ou START para pular).")
+                self._say(_("Use o analógico (ou START para pular)."))
                 self.used.discard(sig)
                 self.app.request_redraw()
                 return
@@ -133,11 +134,11 @@ class ControllerWizard(Screen):
     def _next(self, skip=False):
         self.idx += 1
         if skip:
-            self._say("Pulado.")
+            self._say(_("Pulado."))
         if self.idx >= len(self.steps):
             self.app.input.set_raw_map(self.dev, self.entries)
             self.app.pop()
-            self.app.toast("Controle configurado!")
+            self.app.toast(_("Controle configurado!"))
         self.app.request_redraw()
 
     def on_action(self, action):
@@ -153,34 +154,34 @@ class ControllerWizard(Screen):
 
     def draw(self, g):
         g.backdrop()
-        g.text("CONFIGURAR CONTROLE", T.W // 2, 70, T.FONT_PIXEL, 22, T.ACCENT, align="center")
+        g.text(_("CONFIGURAR CONTROLE"), T.W // 2, 70, T.FONT_PIXEL, 22, T.ACCENT, align="center")
         g.text(self.dev.name, T.W // 2, 112, T.FONT_SEMI, 20, T.MUTED, align="center")
         total = len(self.steps)
         idx = min(self.idx, total - 1)
-        _, label = self.steps[idx]
+        __, label = self.steps[idx]
         optional = idx >= len(STEPS)
         flash = time.monotonic() < self.flash_until
         bx, by, bw, bh = 152, 190, 720, 300
         g.rrect(bx, by, bw, bh, 22, T.PANEL_HI if flash else T.PANEL)
-        g.text("Pressione", T.W // 2, by + 60, T.FONT_BODY, 26, T.MUTED, align="center")
+        g.text(_("Pressione"), T.W // 2, by + 60, T.FONT_BODY, 26, T.MUTED, align="center")
         g.text(label.upper(), T.W // 2, by + 110, T.FONT_BOLD, 34, T.TEXT, align="center", max_w=bw - 60)
         if optional:
-            g.text("Opcional: pressione START para pular", T.W // 2, by + 190, T.FONT_SEMI, 20,
+            g.text(_("Opcional: pressione START para pular"), T.W // 2, by + 190, T.FONT_SEMI, 20,
                    T.ACCENT2, align="center")
         # progresso
         px, py, pw = 152, 530, 720
         g.rrect(px, py, pw, 12, 6, T.PANEL)
         g.rrect(px, py, max(12, int(pw * self.idx / float(total))), 12, 6, T.ACCENT)
-        g.text("%d de %d" % (min(self.idx + 1, total), total), T.W // 2, py + 28, T.FONT_SEMI, 18,
+        g.text(_("%d de %d") % (min(self.idx + 1, total), total), T.W // 2, py + 28, T.FONT_SEMI, 18,
                T.MUTED, align="center")
         if time.monotonic() < self.msg_until:
             g.text(self.message, T.W // 2, 620, T.FONT_SEMI, 22, T.WARN, align="center")
         if self.first_run:
-            g.text("Primeira execução: o RetroHub precisa saber onde fica cada botão.",
+            g.text(_("Primeira execução: o RetroHub precisa saber onde fica cada botão."),
                    T.W // 2, 660, T.FONT_BODY, 18, T.DIM, align="center")
 
     def hints(self):
-        return [("ESC", "Cancelar (teclado)")]
+        return [("ESC", _("Cancelar (teclado)"))]
 
 
 class InputTest(Screen):
@@ -212,16 +213,16 @@ class InputTest(Screen):
 
     def draw(self, g):
         g.backdrop()
-        g.text("TESTE DE CONTROLE", T.MARGIN, 36, T.FONT_PIXEL, 20, T.ACCENT)
-        g.text("Pressione B duas vezes seguidas para sair.", T.MARGIN, 76, T.FONT_BODY, 20, T.MUTED)
+        g.text(_("TESTE DE CONTROLE"), T.MARGIN, 36, T.FONT_PIXEL, 20, T.ACCENT)
+        g.text(_("Pressione B duas vezes seguidas para sair."), T.MARGIN, 76, T.FONT_BODY, 20, T.MUTED)
         W.panel(g, T.MARGIN, 120, 560, 560)
-        g.text("Eventos brutos", T.MARGIN + 24, 140, T.FONT_SEMI, 20, T.ACCENT2)
+        g.text(_("Eventos brutos"), T.MARGIN + 24, 140, T.FONT_SEMI, 20, T.ACCENT2)
         y = 180
         for line in self.lines:
             g.text(line, T.MARGIN + 24, y, T.FONT_BODY, 19, T.TEXT)
             y += 38
         W.panel(g, 616, 120, T.W - 616 - T.MARGIN, 560)
-        g.text("Ações", 640, 140, T.FONT_SEMI, 20, T.ACCENT2)
+        g.text(_("Ações"), 640, 140, T.FONT_SEMI, 20, T.ACCENT2)
         y = 180
         for a in self.actions:
             g.text(a, 640, y, T.FONT_BOLD, 24, T.TEXT)
@@ -231,4 +232,4 @@ class InputTest(Screen):
         g.text("Pressionados: " + (" ".join(held) or "—"), T.MARGIN, 700, T.FONT_SEMI, 20, T.MUTED)
 
     def hints(self):
-        return [("B", "2x Sair")]
+        return [("B", _("2x Sair"))]

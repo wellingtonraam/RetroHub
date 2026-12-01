@@ -1,171 +1,142 @@
 # RetroHub
 
-Hub de descoberta, download e instalação de jogos retrô que roda **direto no console**: R36H/R46H com R4XX-OS ou ArkOS (RK3326, 1024×768). É uma "loja" de jogos retrô no estilo do Hydra, com a identidade visual do OldBits.
+🌐 [Português](README.pt-BR.md) · **English**
 
-![RetroHub - Início](docs/img/01-inicio.png)
+A retro game discovery, download and install hub that runs **right on the handheld**: R36H/R46H with R4XX-OS or ArkOS (RK3326, 1024×768). Think of it as a Hydra-style retro game "store" with the OldBits look. The app is available in **English and Portuguese**.
 
-| Explorar | Página do jogo |
+![RetroHub - Home](docs/img/en/01-inicio.png)
+
+| Explore | Game page |
 |---|---|
-| ![Explorar](docs/img/02-explorar.png) | ![Página do jogo](docs/img/04-pagina-do-jogo.png) |
-| **Downloads** | **Servidor Samba** |
-| ![Downloads](docs/img/17-downloads-progresso.png) | ![Samba](docs/img/11-servidores-samba.png) |
+| ![Explore](docs/img/en/02-explorar.png) | ![Game page](docs/img/en/04-pagina-do-jogo.png) |
+| **Downloads** | **Samba server** |
+| ![Downloads](docs/img/en/17-downloads-progresso.png) | ![Samba](docs/img/en/11-servidores-samba.png) |
 
-### 👉 [Tutorial completo com fotos](docs/TUTORIAL.md)
+### 👉 [Full tutorial with screenshots](docs/TUTORIAL.en.md)
 
-O que o RetroHub faz:
+What RetroHub does:
 
-- **Catálogo com capas**, filtros por plataforma e gênero, destaques e jogos recentes, imagens em tela cheia.
-- **Fontes como no Hydra:** listas JSON, Homebrew Hub (mais de 1.200 homebrews livres) e **seu servidor Samba**. Pesquisa unificada que junta o mesmo jogo de fontes diferentes.
-- **Capa e screenshots pelo nome do arquivo**, mesmo fora do padrão (`Super Mario World (U) [!].smc`).
-- **Downloads** com fila, progresso, pausa, retomada e checksum.
-- **Instalação** na pasta certa, sem sobrescrever, com desinstalação. Você escolhe por plataforma se compactados são extraídos.
-- **Controles**: assistente de mapeamento, teclado virtual, temas e atualização da biblioteca do EmulationStation.
+- **Catalog with covers**, platform and genre filters, featured and recently added games, full-screen images.
+- **Hydra-style sources:** JSON lists, Homebrew Hub (1,200+ free homebrew games) and **your Samba server**. Unified search merges the same game from different sources.
+- **Covers and screenshots from the file name**, even for non-standard names (`Super Mario World (U) [!].smc`).
+- **Downloads** with queue, progress, pause, resume and checksum.
+- **Installation** into the right folder, never overwriting, with uninstall. You choose, per platform, whether compressed files are extracted.
+- **Controls**: button mapping wizard, on-screen keyboard, themes, English/Portuguese and EmulationStation library refresh.
 
-Instalação rápida: copie `RetroHub.sh` e a pasta `RetroHub/` (gerados por `tools/package.ps1`) para `/roms/tools/` e abra **Start → Opções → Tools → RetroHub**. Detalhes no [tutorial](docs/TUTORIAL.md#1-instalação-no-console).
+**Quick install:** copy `RetroHub.sh` and the `RetroHub/` folder (built by `tools/package.ps1`) to `/roms/tools/` and open **Start → Options → Tools → RetroHub**. Pick your language on first run. Details in the [tutorial](docs/TUTORIAL.en.md#1-installing-on-the-console).
 
-> As fontes padrão trazem só conteúdo de distribuição livre. Adicione apenas fontes de conteúdo que você tem direito de baixar.
+> The default sources only include freely distributable content. Only add sources with content you are allowed to download.
+
+**License:** [MIT](LICENSE). You may use, modify and redistribute it, keeping the copyright notice. Third-party components (PySDL2 and the fonts) keep their own licenses.
 
 ---
 
-## Documentação técnica
+## Technical documentation
 
-- Arquitetura e investigação: [docs/01-investigacao-e-arquitetura.md](docs/01-investigacao-e-arquitetura.md)
-- Stack: Python 3 (≥ 3.6) + SDL2 via PySDL2 vendorizado (`app/vendor/sdl2`), sem dependências instaladas no sistema.
+- Architecture and research notes (Portuguese): [docs/01-investigacao-e-arquitetura.md](docs/01-investigacao-e-arquitetura.md)
+- Stack: Python 3 (≥ 3.6) + SDL2 through vendored PySDL2 (`app/vendor/sdl2`). Nothing gets installed on the system.
 
-## Estrutura
+### Layout
 
 ```
-app/                 → vai para /roms/tools/RetroHub/ no console
+app/                 → goes to /roms/tools/RetroHub/ on the console
   main.py
-  retrohub/          código do app
-  vendor/sdl2/       binding PySDL2 (puro Python, licença em vendor/)
-  assets/fonts/      Chakra Petch e Press Start 2P (OFL)
-launcher/RetroHub.sh → vai para /roms/tools/RetroHub.sh
-tools/probe/         sondagem do ambiente do console
-tools/snapshot.py    teste automático com capturas de tela
-run-sim.ps1          simulador no Windows
-.dev/                ambiente local (venv, caches, dados do simulador) — não distribuir
+  retrohub/          app code
+    lang_en.py       English translation catalog
+  vendor/sdl2/       PySDL2 binding (pure Python, license in vendor/)
+  assets/fonts/      Chakra Petch and Press Start 2P (OFL)
+launcher/RetroHub.sh → goes to /roms/tools/RetroHub.sh
+tools/               simulator, tests, screenshots, packaging and console probe
+docs/                tutorial (PT/EN), architecture and images
+run-sim.ps1          Windows simulator
+.dev/                local environment (venv, caches, simulator data) — do not ship
 ```
 
-## Simulador (Windows)
+### Simulator (Windows)
 
 ```powershell
 .\run-sim.ps1
 ```
 
-| Teclado | Botão |
+| Key | Button |
 |---|---|
-| Setas | Direcional |
+| Arrows | D-pad |
 | Enter / Z | A |
 | Esc / X / Backspace | B |
 | C / V | X / Y |
 | Q / E | L1 / R1 |
-| Espaço / Tab | START / SELECT |
-| F3 | FPS e RAM |
+| Space / Tab | START / SELECT |
+| F3 | FPS and RAM |
 
-Controles USB/Bluetooth do PC também funcionam. Dados do simulador ficam em `.dev/sim/`.
+USB/Bluetooth game controllers also work on the PC. Simulator data lives in `.dev/sim/`.
 
-Ambiente de teste no formato ArkOS (`es_systems.cfg` + pastas de ROMs em `.dev/sim`):
+| Command | Purpose |
+|---|---|
+| `tools\make_sim_env.py --reset` | creates a test ArkOS card in `.dev/sim` |
+| `tools\snapshot.py` | walks through the screens and saves captures to `.dev/snapshots/` |
+| `tools\test_downloads.py` · `test_install.py` · `test_smb.py` · `test_sync.py` · `test_thumbs.py` | automated tests |
+| `tools\check_i18n.py` | checks that every app string has an English translation |
+| `tools\docs_shots.py pt` · `docs_shots.py en` | generates the tutorial images in each language |
+| `tools\package.ps1` | builds the folder to copy to `/roms/tools` |
 
-```powershell
-.\.dev\venv\Scripts\python.exe tools\make_sim_env.py --reset
-```
+### Languages
 
-Teste automático (gera PNGs em `.dev/snapshots/`):
+The code is written in Portuguese, and the `app/retrohub/lang_en.py` catalog translates it to English.
 
-```powershell
-.\.dev\venv\Scripts\python.exe tools\snapshot.py
-```
+- Every string drawn on screen goes through the translation.
+- Strings with variable values use `_("%d jogos") % n` or `plural(n, "%d jogo", "%d jogos")`.
+- The language is picked on first run and changes in **Settings → Idioma / Language** without restarting.
+- To add a string, wrap it in `_()` and add its translation to the catalog. `tools/check_i18n.py` lists anything missing.
 
-## Servidor Samba (rede local)
+### Sources and search
 
-- **Fontes → Adicionar → Servidor Samba:** cadastre o servidor (IP, compartilhamento/pasta, usuário e senha, com SMB1 opcional) ou **importe os servidores do SMBrowser** (`/roms/smbrowser/servers.conf`). Depois escolha "Usar esta pasta como fonte de jogos".
-- **Sincronização:** lista as ROMs da pasta. A plataforma vem do nome de uma das pastas do caminho (`snes`, `gba`, `Nintendo - Game Boy`, `Mega Drive`…) ou da extensão. Os jogos aparecem em Explorar e Pesquisa, com capa, ano e gênero do catálogo libretro quando o nome segue o padrão No-Intro.
-- **Baixar:** copia do servidor para a pasta da plataforma com progresso e retomada (`reget`), calcula o SHA1 e segue a mesma instalação, inclusive a pergunta de extrair compactados.
-- **No console** é usado o `smbclient`, como no SMBrowser; as credenciais vão num arquivo temporário com permissão 600. **No simulador (Windows)** é usado o caminho de rede `\\servidor\share`.
-- **Teste:** `tools/test_smb.py` (leitura da saída do smbclient, importação do SMBrowser e SMB real via `\\localhost\D$`).
-- **Servidores grandes:**
-  - A leitura é em fluxo: as ROMs entram no banco em lotes enquanto o `smbclient` ainda lista.
-  - Só entra nas pastas de plataforma, na raiz ou um nível abaixo (ex.: `Nintendo/SNES`), e pula filmes, documentos etc. Se a pasta não for organizada por plataforma, lê tudo.
-  - Os jogos ficam salvos no banco: reabrir o app é instantâneo, e o servidor só é relido a cada 24 h ou quando você sincroniza.
+- A source is a URL (or a `.json` file on the SD card) in Hydra's format: `{"name": ..., "downloads": [{"title", "uris", "fileSize", "uploadDate"}]}`. Each item may also have `platform`, `hashes` (`crc32`/`md5`/`sha1`), `region` and `id`.
+- The default source is **Homebrew Hub** (hh.gbdev.io), with free GB/GBC/GBA/NES homebrew. Commercial entries, ROM hacks and entries whose author disabled downloads are skipped.
+- Syncing is fast:
+  - pages are fetched in parallel over 4 keep-alive connections;
+  - items are saved in batches, so the first games show up in about 1 s and the full list takes about 10 s on a PC;
+  - it uses conditional GET (ETag/Last-Modified) and incremental sync.
+- Search merges the same game across sources, by hash or by platform plus normalized title.
 
-## Capa e screenshots pelo nome do arquivo
+### Samba server
 
-- **Índice de imagens:** para cada sistema com jogos sem imagens próprias (Samba, JSON), o RetroHub baixa uma vez, pela API do GitHub, a lista de imagens que existem no libretro-thumbnails (boxart, tela de título e snap). A lista é renovada a cada 30 dias e só os nomes são lidos, para economizar RAM.
-- **Correspondência aproximada:** `Super Mario World (U) [!].smc`, `super mario world.smc` e `Super Mario World (USA).sfc` encontram a mesma capa. São consideradas tags de região GoodTools e No-Intro, `[!]`, versões e revisões, "The" no fim, algarismos romanos (II = 2), nomes curtos ("zelda a link to the past", "pokemon red") e erros pequenos de escrita. A região do arquivo tem preferência (U, E, B…), depois USA, World e Europe, e Beta/Proto/Demo são evitados.
-- Se o nome não corresponde a nenhum jogo, o item fica sem capa (não inventa). Arcade fica de fora, porque o nome do arquivo é o romset.
-- **Teste:** `tools/test_thumbs.py` (15 nomes reais de GB e SNES, 15/15 corretos, cerca de 2 ms por arquivo).
+- Sources → Add → Samba server: register a server or import it from **SMBrowser** (`/roms/smbrowser/servers.conf`).
+- Listing is streamed and only enters platform folders. The platform comes from the folder name or the file extension.
+- "Download" copies the game to the console with progress and resume (`reget`).
+- On the console it uses `smbclient`, with credentials in a temporary file with mode 600. On the simulator it uses Windows UNC paths.
 
-## Visual (etapa 7)
+### Covers and catalog
 
-- **Temas** em Ajustes → Tema, inspirados nas paletas do OldBits. A troca vale na hora, sem reiniciar.
-  - **Matrix** (padrão): verde com destaque lima e fundo de linhas diagonais.
-  - **Escuro**: roxo.
-  - **Ondas**: azul com ondas.
-  - **Neon**: o tema original do RetroHub.
-- **Fundo com textura:** desenhado uma vez numa textura da GPU e depois só copiado (cerca de 3,5 ms por quadro no PC).
-- **Detalhes:** pílulas de destaque com texto escuro, brilho no cartão em foco, transição suave entre telas e tela de abertura imediata.
+- Images come from the source itself or from `libretro-thumbnails`, using the official name **closest to the file name**. Matching understands GoodTools and No-Intro regions, `[!]`, versions, a trailing "The", II = 2, short names and small typos. The index is downloaded once per system.
+- Year, genre and developer come from `libretro-database/metadat`, by CRC or by name.
+- The cache lives in `~/.cache/retrohub/images`: images up to 320 px, a 100, 300 or 600 MB limit, LRU eviction and up to 64 textures in memory.
 
-## Sincronização rápida
+### Downloads and installation
 
-- **Homebrew Hub:** páginas buscadas em paralelo (4 conexões keep-alive). Os itens são gravados por lote e Início, Explorar e Pesquisa se atualizam durante a sincronização.
-  - Medido no PC: primeiros jogos pesquisáveis em **1,2 s**, sincronização completa em **10,5 s** (antes eram 104 s), incremental em 1,7 s.
-- **Fontes JSON** também entram por lote (12 mil itens em cerca de 2 s).
-- Itens que saíram da fonte só são removidos no fim de uma sincronização completa.
-- **Teste:** `tools/test_sync.py`.
+- The queue is persistent, with HTTP Range resume (If-Range/ETag) and automatic retries when the network drops.
+- CRC32, MD5 and SHA1 are computed while downloading and checked against the source's values.
+- Free space is checked before starting.
+- Downloaded files stay in `<ROM root>/.retrohub/downloads/` until they are installed.
+- **Compressed files are never extracted without your choice:** the rule is per platform (Ask, Always extract or Always keep compressed), and Arcade always stays compressed.
+- **When extracting:** a single game extracts only the ROM; several files go into a subfolder. Extraction blocks `../` and never overwrites, raising a conflict for you to decide instead. Uninstall deletes only what RetroHub installed.
+- On exit, the app offers to restart EmulationStation (`sudo systemctl restart emulationstation`, run by `RetroHub.sh`).
 
-## Extração e instalação (etapa 6)
+### ROM folders
 
-- **Instalação automática** (Ajustes, ligada por padrão): ao terminar o download, o jogo vai para a pasta da plataforma. ROMs soltas são instaladas direto.
-- **Arquivos compactados nunca são extraídos sem a sua escolha.** Em **Ajustes → Arquivos compactados**, cada plataforma tem uma política: *Perguntar* (padrão), *Sempre extrair* ou *Sempre manter compactado*. A tela mostra o que cada plataforma abre segundo o `es_systems.cfg`.
-  - Com "Perguntar", a pergunta aparece ao apertar **Baixar** quando o link indica `.zip`/`.7z`. Se o tipo só for descoberto depois do download, ele fica "Escolha: extrair?" na aba Downloads.
-  - A sugestão vem do formato: se a plataforma abre `.zip` direto, manter economiza espaço; se não abre (ex.: PS1, PSP), é preciso extrair.
-  - Arcade fica sempre compactado, porque o romset precisa do `.zip`.
-- **Ao extrair:** o formato é identificado pelo conteúdo (zip, 7z, gz; rar não). Com uma ROM, extrai só ela, sem leia-me nem imagens. Com vários arquivos (cue/bin, m3u), extrai numa subpasta com o nome do jogo. Caminhos `../` são bloqueados e o espaço livre é conferido. A extração é feita numa pasta temporária da mesma partição e o resultado é movido depois. O 7z usa o binário `7z`/`7za` do sistema, se existir.
-- **Plataforma certa pela extensão:** um `.gbc` vindo de uma lista de GB vai para a pasta GBC.
-- **Nunca sobrescreve:** se o arquivo já existe com o mesmo conteúdo, conta como "já instalado". Se o conteúdo é outro, vira **Conflito**, com as opções "Instalar com outro nome" ou "Apagar arquivo baixado".
-- **Desinstalar** (aba Downloads) apaga só os arquivos que o RetroHub instalou para aquele item e subpastas que ficaram vazias.
-- **Biblioteca:** ao sair, se algo foi instalado, o app oferece reiniciar o EmulationStation. O `RetroHub.sh` executa `sudo systemctl restart emulationstation` depois que o app fecha.
-- **Testes:** `tools/test_install.py` (15 casos) e `tools/test_downloads.py` (12 casos).
+For each platform, the folder comes from, in this order:
 
-## Downloads (etapa 5)
+1. your manual choice in Settings;
+2. `es_systems.cfg` (`~/.emulationstation/`, then `/etc/emulationstation/`);
+3. a scan of `/roms` and `/roms2`.
 
-- **Baixar:** A numa opção da página do jogo põe o download na fila (persistida no SQLite). O acompanhamento fica na aba **Downloads**, com progresso, velocidade e tempo restante, além de pausar, retomar, cancelar, tentar de novo e remover. A barra superior mostra "BAIXANDO n%".
-- **Retomada:** usa HTTP Range com If-Range/ETag. Se o servidor não aceita Range, o download recomeça do zero. Ao reabrir o app, downloads interrompidos continuam de onde pararam. Quedas de rede são repetidas automaticamente (2, 5, 10 e 20 s).
-- **Checksums:** CRC32, MD5 e SHA1 são calculados durante o download e comparados com os da fonte ou do archive.org. Se não conferem, o arquivo é descartado.
-- **Onde fica:** `<raiz das ROMs>/.retrohub/downloads/`, na mesma partição do destino. A pasta oculta é ignorada pelo EmulationStation. O espaço livre é conferido antes de começar. A instalação na pasta da plataforma é a etapa 6.
-- **Resolvedores** (`resolvers.py`): HTTP(S) direto, archive.org (com hashes pela API de metadados) e arquivo local. Torrent não é suportado.
-- **Testes:** `tools/test_downloads.py` (servidor local com Range, lentidão, sem Range, checksum errado, falta de espaço, reabertura e download real).
-- **Imagens em tela cheia:** SELECT (tocar e soltar) em Explorar ou na página do jogo abre o visualizador; esquerda e direita trocam a imagem.
+RetroHub only reads these folders: nothing that already exists is created, moved or deleted.
 
-## Catálogo e imagens (etapa 4)
+### Where data lives on the console
 
-- **Imagens:** capas e screenshots da própria fonte (o Homebrew Hub tem `cover.png` e screenshots). Para nomes No-Intro, boxart, tela de título e snap vêm dos repositórios `libretro-thumbnails` no GitHub (`thumbnails.libretro.com` não serve mais esses caminhos).
-- **Cache de imagens** em `~/.cache/retrohub/images`, fora da partição de ROMs. As imagens são reduzidas para no máximo 320 px (PNG), com limite configurável de 100, 300 ou 600 MB e remoção LRU. Imagens inexistentes ficam marcadas por 7 dias. Em memória há até 64 texturas, e a pixel art é ampliada sem suavização.
-- **Metadados:** ano, gênero e desenvolvedor vêm de `libretro-database/metadat` (por CRC32 ou nome normalizado). São baixados só para plataformas com itens sem metadados próprios e renovados a cada 30 dias.
-- **Telas:**
-  - **Início:** destaque rotativo, adicionados recentemente e plataformas.
-  - **Explorar:** grade de capas com filtro por plataforma e gênero e ordenação Recentes ou A–Z.
-  - **Página do jogo:** fundo com screenshot, galeria, ficha, descrição completa e tamanho real do arquivo (via HEAD).
+| What | Where |
+|---|---|
+| Settings, database, log | `~/.local/share/retrohub/` |
+| Image cache | `~/.cache/retrohub/images/` |
+| Downloads in progress | `<ROM root>/.retrohub/downloads/` |
 
-## Fontes e pesquisa (etapa 3)
-
-- Uma fonte é uma URL (ou arquivo `.json` no cartão) no formato do Hydra: `{"name": ..., "downloads": [{"title", "uris", "fileSize", "uploadDate"}]}`. O RetroHub aceita também `platform`, `hashes` (`crc32`/`md5`/`sha1`), `region` e `id` por item, e `platform` no topo como padrão.
-- Fonte padrão: **Homebrew Hub** (hh.gbdev.io), com homebrew livre de GB/GBC/GBA/NES. Entradas comerciais, `hackrom` ou com download desativado pelo autor são ignoradas.
-- Sincronização em segundo plano: ao abrir (fontes nunca sincronizadas ou com mais de 24 h), ao adicionar e sob demanda (Y). GET condicional (ETag/Last-Modified). No Homebrew Hub é incremental, com uma sincronização completa a cada 30 dias.
-- A pesquisa junta o mesmo jogo de fontes diferentes, pelo hash ou pela plataforma mais o título normalizado (sem tags No-Intro), e mostra as opções de cada fonte.
-- Banco: `retrohub.db` (SQLite) na pasta de dados.
-
-## Pastas de ROMs (etapa 2)
-
-Para cada plataforma, a pasta vem de: (1) escolha manual em **Ajustes → Pastas de ROMs**; (2) o `es_systems.cfg` do EmulationStation (`~/.emulationstation/` e depois `/etc/emulationstation/`); (3) varredura de `/roms` e `/roms2`. O RetroHub só lê essas pastas; nada existente é criado, movido ou apagado.
-
-## Instalação no console
-
-1. Copie `launcher/RetroHub.sh` para `/roms/tools/RetroHub.sh`.
-2. Copie a pasta `app/` para `/roms/tools/RetroHub/`.
-3. No EmulationStation: **Start → Opções → Tools → RetroHub**.
-
-Na primeira execução, se o controle não for reconhecido pelo SDL, abre o assistente **Configurar controle**. Dados ficam em `~/.local/share/retrohub` e cache em `~/.cache/retrohub`. Log: `~/.local/share/retrohub/retrohub.log`.
-
-Atalhos globais: **SELECT + START** sai, **SELECT + R1** mostra FPS e RAM.
+Global shortcuts: **SELECT + START** quits, **SELECT + R1** shows FPS and RAM.

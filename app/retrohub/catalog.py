@@ -9,6 +9,7 @@
 
 URLs verificadas em 2026-11 (thumbnails.libretro.com não serve mais esses caminhos).
 """
+from .i18n import _
 import logging
 import re
 import time
@@ -127,7 +128,7 @@ class Catalog(object):
         merged = {}
         for field, folder in (("releaseyear", "releaseyear"), ("genre", "genre"), ("developer", "developer")):
             if report:
-                report("Catálogo %s: %s" % (platform.upper(), folder))
+                report(_("Catálogo %s: %s") % (platform.upper(), folder))
             try:
                 resp = net.get(METADAT % (folder, urllib.parse.quote(system)), timeout=40,
                                max_bytes=16 * 1024 * 1024)

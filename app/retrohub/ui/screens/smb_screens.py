@@ -1,4 +1,5 @@
 """Telas dos servidores Samba: lista, importar do SMBrowser e formulário."""
+from ...i18n import _
 from . import Screen
 from .dialog import ActionMenu, ConfirmDialog
 from .osk import OnScreenKeyboard
@@ -8,16 +9,16 @@ from ... import smb
 
 
 def _test(app, server, title="Testar conexão"):
-    app.toast("Testando //%s/%s…" % (server.host, server.share or ""), seconds=10)
+    app.toast(_("Testando //%s/%s…") % (server.host, server.share or ""), seconds=10)
 
     def job():
         return smb.transport_for(server).test()
 
     def done(res):
         if isinstance(res, Exception):
-            app.toast("Falhou: %s" % res, seconds=5)
+            app.toast(_("Falhou: %s") % res, seconds=5)
         else:
-            app.toast("Conexão OK com //%s/%s" % (server.host, server.share))
+            app.toast(_("Conexão OK com //%s/%s") % (server.host, server.share))
     app.tasks.submit(job, on_done=done, on_error=done)
 
 
@@ -56,7 +57,7 @@ class SmbServersScreen(Screen):
             elif kind == "import":
                 for srv in self.importable:
                     self.app.smb.save(srv)
-                self.app.toast("%d servidor(es) importado(s) do SMBrowser" % len(self.importable))
+                self.app.toast(_("%d servidor(es) importado(s) do SMBrowser") % len(self.importable))
                 self.refresh()
             else:
                 self._menu(s)
@@ -72,14 +73,14 @@ class SmbServersScreen(Screen):
         exists = self.app.store.source_by_url(url)
         opts = []
         if exists:
-            opts.append(("Já é uma fonte (sincronizar agora)", lambda: self._sync_existing(exists["id"])))
+            opts.append((_("Já é uma fonte (sincronizar agora)"), lambda: self._sync_existing(exists["id"])))
         else:
-            opts.append(("Usar esta pasta como fonte de jogos", lambda: self._add_source(s)))
-        opts += [("Testar conexão", lambda: _test(self.app, s)),
-                 ("Editar", lambda: self.app.push(SmbServerForm(self.app, s, self._saved))),
-                 ("Remover servidor", lambda: self._remove(s))]
-        info = [("Servidor", s.host), ("Pasta", s.share or "—"),
-                ("Usuário", s.user or "convidado"), ("Endereço", url)]
+            opts.append((_("Usar esta pasta como fonte de jogos"), lambda: self._add_source(s)))
+        opts += [(_("Testar conexão"), lambda: _test(self.app, s)),
+                 (_("Editar"), lambda: self.app.push(SmbServerForm(self.app, s, self._saved))),
+                 (_("Remover servidor"), lambda: self._remove(s))]
+        info = [(_("Servidor"), s.host), (_("Pasta"), s.share or "—"),
+                (_("Usuário"), s.user or "convidado"), (_("Endereço"), url)]
         self.app.push(ActionMenu(self.app, s.name or s.host, opts, info=info))
 
     def _add_source(self, s):
@@ -88,31 +89,31 @@ class SmbServersScreen(Screen):
         except ValueError as e:
             self.app.toast(str(e), seconds=4)
             return
-        self.app.store.update_source(sid, name="Samba: %s" % (s.name or s.host))
+        self.app.store.update_source(sid, name=_("Samba: %s") % (s.name or s.host))
         self.app.sync_sources([sid])
-        self.app.toast("Fonte Samba adicionada. Listando as ROMs…")
+        self.app.toast(_("Fonte Samba adicionada. Listando as ROMs…"))
         if self.on_source_added:
             self.on_source_added(sid)
         self.app.pop()
 
     def _sync_existing(self, sid):
         self.app.sync_sources([sid])
-        self.app.toast("Sincronizando…")
+        self.app.toast(_("Sincronizando…"))
         self.app.pop()
 
     def _remove(self, s):
         def do():
             self.app.smb.remove(s.id)
             self.refresh()
-            self.app.toast("Servidor removido (as fontes que usam ele continuam na lista)")
-        self.app.push(ConfirmDialog(self.app, "Remover servidor?", "Apaga só o cadastro de %s no RetroHub."
-                                    % (s.name or s.host), do, yes="Remover", danger=True))
+            self.app.toast(_("Servidor removido (as fontes que usam ele continuam na lista)"))
+        self.app.push(ConfirmDialog(self.app, _("Remover servidor?"), _("Apaga só o cadastro de %s no RetroHub.")
+                                    % (s.name or s.host), do, yes=_("Remover"), danger=True))
 
     def draw(self, g):
         g.backdrop()
-        g.text("SERVIDORES SAMBA", T.MARGIN, 30, T.FONT_PIXEL, 20, T.ACCENT)
-        g.text("Escolha a pasta de ROMs do seu servidor. As ROMs viram jogos pesquisáveis e o "
-               "“Baixar” copia para o console.", T.MARGIN, 64, T.FONT_BODY, 17, T.MUTED,
+        g.text(_("SERVIDORES SAMBA"), T.MARGIN, 30, T.FONT_PIXEL, 20, T.ACCENT)
+        g.text(_("Escolha a pasta de ROMs do seu servidor. As ROMs viram jogos pesquisáveis e o "
+               "“Baixar” copia para o console."), T.MARGIN, 64, T.FONT_BODY, 17, T.MUTED,
                max_w=T.W - 2 * T.MARGIN)
         x, y, w = T.MARGIN, 100, T.W - 2 * T.MARGIN
         h = T.H - T.FOOTER_H - y - 12
@@ -130,14 +131,14 @@ class SmbServersScreen(Screen):
                 g.text(s.user or "convidado", x + w - 28, cy, T.FONT_BODY, 16, T.MUTED, align="right",
                        valign="middle")
             elif kind == "new":
-                g.text("+  Novo servidor", x + 30, cy, T.FONT_SEMI, 21, T.ACCENT2, valign="middle")
+                g.text(_("+  Novo servidor"), x + 30, cy, T.FONT_SEMI, 21, T.ACCENT2, valign="middle")
             else:
-                g.text("Importar %d servidor(es) do SMBrowser" % len(self.importable), x + 30, cy, T.FONT_SEMI,
+                g.text(_("Importar %d servidor(es) do SMBrowser") % len(self.importable), x + 30, cy, T.FONT_SEMI,
                        21, T.ACCENT2, valign="middle")
             ry += self.ROW_H
 
     def hints(self):
-        return [("A", "Abrir"), ("B", "Voltar")]
+        return [("A", _("Abrir")), ("B", _("Voltar"))]
 
 
 class SmbServerForm(Screen):
@@ -172,7 +173,7 @@ class SmbServerForm(Screen):
             key = self.rows[self.sel]
             if key == "_test":
                 if not self.v["host"]:
-                    self.app.toast("Preencha o servidor primeiro.")
+                    self.app.toast(_("Preencha o servidor primeiro."))
                 else:
                     _test(self.app, self._server())
             elif key == "_save":
@@ -193,19 +194,19 @@ class SmbServerForm(Screen):
 
     def _save(self):
         if not self.v["host"] or not self.v["share"]:
-            self.app.toast("Preencha servidor e compartilhamento.")
+            self.app.toast(_("Preencha servidor e compartilhamento."))
             return
         s = self._server()
         if self.orig_id and self.orig_id != s.id:
             self.app.smb.remove(self.orig_id)
         self.app.smb.save(s)
         self.app.pop()
-        self.app.toast("Servidor salvo")
+        self.app.toast(_("Servidor salvo"))
         self.on_saved(s)
 
     def draw(self, g):
         g.backdrop()
-        g.text("NOVO SERVIDOR" if not self.orig_id else "EDITAR SERVIDOR", T.MARGIN, 30, T.FONT_PIXEL, 20,
+        g.text(_("NOVO SERVIDOR") if not self.orig_id else _("EDITAR SERVIDOR"), T.MARGIN, 30, T.FONT_PIXEL, 20,
                T.ACCENT)
         x, y, w = T.MARGIN, 80, T.W - 2 * T.MARGIN
         h = T.H - T.FOOTER_H - y - 12
@@ -218,15 +219,15 @@ class SmbServerForm(Screen):
                 g.rrect(x + 8, ry, 5, self.ROW_H - 6, 2, T.ACCENT)
             cy = ry + (self.ROW_H - 6) // 2
             if key == "_test":
-                g.text("Testar conexão", x + 30, cy, T.FONT_SEMI, 20, T.ACCENT2, valign="middle")
+                g.text(_("Testar conexão"), x + 30, cy, T.FONT_SEMI, 20, T.ACCENT2, valign="middle")
             elif key == "_save":
-                g.text("Salvar", x + 30, cy, T.FONT_BOLD, 20, T.ACCENT, valign="middle")
+                g.text(_("Salvar"), x + 30, cy, T.FONT_BOLD, 20, T.ACCENT, valign="middle")
             else:
                 label, kind = [(f[1], f[2]) for f in self.FIELDS if f[0] == key][0]
                 g.text(label, x + 30, cy, T.FONT_SEMI, 18, T.MUTED, valign="middle")
                 val = self.v[key]
                 if kind == "toggle":
-                    shown = "sim" if val else "não"
+                    shown = "sim" if val else _("não")
                 elif kind == "secret":
                     shown = "•" * len(val) if val else "—"
                 else:
@@ -234,8 +235,8 @@ class SmbServerForm(Screen):
                 g.text(shown, x + w - 28, cy, T.FONT_SEMI, 19, T.TEXT, align="right", valign="middle",
                        max_w=w // 2 - 40)
             ry += self.ROW_H
-        g.text("A senha fica salva no cartão, no arquivo de configuração do RetroHub (como no SMBrowser).",
+        g.text(_("A senha fica salva no cartão, no arquivo de configuração do RetroHub (como no SMBrowser)."),
                x + 24, y + h - 30, T.FONT_BODY, 14, T.DIM, max_w=w - 48)
 
     def hints(self):
-        return [("A", "Editar"), ("B", "Cancelar")]
+        return [("A", _("Editar")), ("B", _("Cancelar"))]

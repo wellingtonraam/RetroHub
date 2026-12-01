@@ -1,4 +1,5 @@
 """Pastas de ROMs: mostra o que foi detectado e permite ajuste manual."""
+from ...i18n import _, plural
 import os
 
 from . import Screen
@@ -40,7 +41,7 @@ class PlatformsScreen(Screen):
             self.app.pop()
         elif action == "y":
             self.app.reload_platforms()
-            self.app.toast("Pastas detectadas novamente")
+            self.app.toast(_("Pastas detectadas novamente"))
         elif action == "a":
             self._open(self.folders[self.sel])
         else:
@@ -50,27 +51,27 @@ class PlatformsScreen(Screen):
     def _open(self, pf):
         p = pf.platform
         info = [
-            ("Pasta", pf.path or "não encontrada"),
-            ("Situação", pf.status),
-            ("Origem", SOURCE_LABEL.get(pf.source, "—")),
+            (_("Pasta"), pf.path or _("não encontrada")),
+            (_("Situação"), pf.status),
+            (_("Origem"), SOURCE_LABEL.get(pf.source, "—")),
         ]
         if pf.es_name:
-            info.append(("Sistema no ES", pf.es_name))
-        info.append(("Extensões", " ".join(pf.extensions)))
+            info.append((_("Sistema no ES"), pf.es_name))
+        info.append((_("Extensões"), " ".join(pf.extensions)))
         if p.note:
-            info.append(("Atenção", p.note))
-        options = [("Escolher outra pasta…", lambda: self._browse(pf))]
+            info.append((_("Atenção"), p.note))
+        options = [(_("Escolher outra pasta…"), lambda: self._browse(pf))]
         for cand in pf.candidates[:3]:
-            options.append(("Usar a pasta “%s”" % os.path.basename(cand),
+            options.append((_("Usar a pasta “%s”") % os.path.basename(cand),
                             lambda c=cand: self._set(pf, c), cand))
         if pf.source == "manual":
-            options.append(("Voltar para a detecção automática", lambda: self._set(pf, None)))
+            options.append((_("Voltar para a detecção automática"), lambda: self._set(pf, None)))
         self.app.push(ActionMenu(self.app, p.name, options, info=info))
 
     def _browse(self, pf):
         from .folder_browser import FolderBrowser
         start = pf.path if pf.exists else (self.app.env.rom_roots[0] if self.app.env.rom_roots else None)
-        self.app.push(FolderBrowser(self.app, "Pasta para %s" % pf.platform.name, start,
+        self.app.push(FolderBrowser(self.app, _("Pasta para %s") % pf.platform.name, start,
                                     lambda path: self._set(pf, path)))
 
     def _set(self, pf, path):
@@ -78,19 +79,19 @@ class PlatformsScreen(Screen):
         self.app.count_games(only=pf.platform.id)
         new = self.app.platforms.get(pf.platform.id)
         if path:
-            self.app.toast("%s agora usa a pasta “%s”" % (pf.platform.name, os.path.basename(path)))
+            self.app.toast(_("%s agora usa a pasta “%s”") % (pf.platform.name, os.path.basename(path)))
         else:
-            self.app.toast("%s: detecção automática" % pf.platform.short)
+            self.app.toast(_("%s: detecção automática") % pf.platform.short)
         return new
 
     def draw(self, g):
         g.backdrop()
-        g.text("PASTAS DE ROMS", T.MARGIN, 30, T.FONT_PIXEL, 20, T.ACCENT)
+        g.text(_("PASTAS DE ROMS"), T.MARGIN, 30, T.FONT_PIXEL, 20, T.ACCENT)
         reg = self.app.platforms
         if reg.es_file:
-            sub = "Lido de %s (%d sistemas)" % (reg.es_file, reg.es_count)
+            sub = _("Lido de %s (%d sistemas)") % (reg.es_file, reg.es_count)
         else:
-            sub = "es_systems.cfg não encontrado: pastas encontradas por varredura"
+            sub = _("es_systems.cfg não encontrado: pastas encontradas por varredura")
         g.text(sub, T.MARGIN, 66, T.FONT_BODY, 18, T.MUTED, max_w=T.W - 2 * T.MARGIN, cut="start")
 
         x, y, w = T.MARGIN, 100, T.W - 2 * T.MARGIN
@@ -119,16 +120,16 @@ class PlatformsScreen(Screen):
             status = pf.status
             if status == "ok":
                 if pf.game_count is None:
-                    label, color = "contando…", T.DIM
+                    label, color = _("contando…"), T.DIM
                 else:
-                    label, color = "%d %s" % (pf.game_count, "item" if pf.game_count == 1 else "itens"), T.TEXT
+                    label, color = plural(pf.game_count, "%d item", "%d itens"), T.TEXT
             else:
                 label, color = status, STATUS_COLOR.get(status, T.MUTED)
             g.text(label, right, cy, T.FONT_SEMI, 17, color, align="right", valign="middle")
             if pf.source == "manual":
-                tw, _ = g.measure(label, T.FONT_SEMI, 17)
+                tw, __ = g.measure(label, T.FONT_SEMI, 17)
                 g.text("manual", right - tw - 14, cy, T.FONT_SEMI, 14, T.ACCENT2, align="right", valign="middle")
             ry += self.ROW_H
 
     def hints(self):
-        return [("A", "Detalhes"), ("Y", "Detectar de novo"), ("B", "Voltar")]
+        return [("A", _("Detalhes")), ("Y", _("Detectar de novo")), ("B", _("Voltar"))]

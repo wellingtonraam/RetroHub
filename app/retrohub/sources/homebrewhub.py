@@ -11,6 +11,7 @@ Regras de uso respeitadas: ignora entradas com commercial=true, com
 use-requirements.disable-downloads e do tipo "hackrom". Requisições são
 sequenciais e espaçadas.
 """
+from ..i18n import _
 import json
 import time
 
@@ -103,7 +104,7 @@ def entry_to_item(e):
             "screenshots": shots[:8],
             "website": e.get("website") if isinstance(e.get("website"), str) else None,
             "filename": f["filename"].split("/")[-1],
-            "catalog": "Homebrew Hub",
+            "catalog": _("Homebrew Hub"),
         },
     }
 
@@ -121,7 +122,7 @@ def _parse(resp):
     try:
         return json.loads(resp.body.decode("utf-8"))
     except ValueError as e:
-        raise ValueError("Resposta inválida do Homebrew Hub: %s" % e)
+        raise ValueError(_("Resposta inválida do Homebrew Hub: %s") % e)
 
 
 def fetch(src, store, report, full=True, sink=None):
@@ -174,11 +175,11 @@ def fetch(src, store, report, full=True, sink=None):
         return entries
 
     try:
-        _, first = get_page(1)
+        __, first = get_page(1)
         total_pages = int(first.get("page_total") or 1)
         total = int(first.get("results") or 0)
         entries = consume(first)
-        report("Página 1 de %d · %d jogos" % (total_pages, state["count"]), 1.0 / max(1, total_pages))
+        report(_("Página 1 de %d · %d jogos") % (total_pages, state["count"]), 1.0 / max(1, total_pages))
 
         if not full:
             page = 1
@@ -188,9 +189,9 @@ def fetch(src, store, report, full=True, sink=None):
                     break
                 page += 1
                 time.sleep(DELAY)
-                _, data = get_page(page)
+                __, data = get_page(page)
                 entries = consume(data)
-                report("Página %d · %d novos" % (page, state["count"]), None)
+                report(_("Página %d · %d novos") % (page, state["count"]), None)
             complete = False
         else:
             done = 1
@@ -198,10 +199,10 @@ def fetch(src, store, report, full=True, sink=None):
                 futures = [ex.submit(get_page, n) for n in range(2, total_pages + 1)]
                 try:
                     for fut in as_completed(futures):
-                        _, data = fut.result()
+                        __, data = fut.result()
                         consume(data)
                         done += 1
-                        report("Página %d de %d · %d jogos" % (done, total_pages, state["count"]),
+                        report(_("Página %d de %d · %d jogos") % (done, total_pages, state["count"]),
                                done / float(max(1, total_pages)))
                 except BaseException:
                     for fut in futures:
@@ -209,13 +210,13 @@ def fetch(src, store, report, full=True, sink=None):
                     raise
             got = state["count"] + state["skipped"]
             if total and got < total * 0.9:
-                raise ValueError("Sincronização incompleta (%d de %d entradas)" % (got, total))
+                raise ValueError(_("Sincronização incompleta (%d de %d entradas)") % (got, total))
             complete = True
     finally:
         for s in sessions:
             s.close()
 
-    res = FetchResult(items=state["items"], name="Homebrew Hub", incremental=not full, skipped=state["skipped"])
+    res = FetchResult(items=state["items"], name=_("Homebrew Hub"), incremental=not full, skipped=state["skipped"])
     res.streamed = sink is not None
     res.seen = state["seen"]
     res.complete = complete

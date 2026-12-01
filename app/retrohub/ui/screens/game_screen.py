@@ -1,4 +1,5 @@
 """Página do jogo: fundo com screenshot, capa, ficha, descrição, galeria e opções."""
+from ...i18n import _
 from . import Screen
 from .. import cards
 from .. import theme as T
@@ -76,7 +77,7 @@ class GameScreen(Screen):
         pid = self.r.platform
         if kind and kind != "rar" and pid != "arcade" and self.app.extract_policy(pid) == "ask":
             ask_extract(self.app, pid, kind, lambda extract: self._enqueue(o, extract),
-                        title="Baixar \u201c%s\u201d" % self.r.title)
+                        title=_("Baixar \u201c%s\u201d") % self.r.title)
             return
         self._enqueue(o, None)
 
@@ -87,7 +88,7 @@ class GameScreen(Screen):
         except ValueError as e:
             self.app.toast(str(e), seconds=3.5)
             return
-        self.app.toast("Adicionado aos downloads")
+        self.app.toast(_("Adicionado aos downloads"))
 
     def _dl_state(self, o):
         row = self.app.downloads.for_item("%s:%s" % (o.source_id, o.ext_id))
@@ -98,28 +99,28 @@ class GameScreen(Screen):
         if st == "downloading":
             total = (lv.total if lv else None) or row["total"]
             got = lv.received if lv else row["received"]
-            return ("Baixando %d%%" % (100 * got // total)) if total else "Baixando", T.ACCENT2
-        return {"queued": ("Na fila", T.MUTED), "verifying": ("Conferindo", T.ACCENT2),
-                "paused": ("Pausado", T.WARN), "completed": ("Baixado", T.OK),
-                "failed": ("Falhou", T.ERR), "install_pending": ("Instalando", T.ACCENT2),
-                "installing": ("Instalando", T.ACCENT2), "installed": ("Instalado", T.OK),
-                "conflict": ("Conflito", T.WARN), "install_failed": ("Falha ao instalar", T.ERR),
-                "awaiting_choice": ("Escolha: extrair?", T.WARN)}.get(st)
+            return (_("Baixando %d%%") % (100 * got // total)) if total else _("Baixando"), T.ACCENT2
+        return {"queued": (_("Na fila"), T.MUTED), "verifying": (_("Conferindo"), T.ACCENT2),
+                "paused": (_("Pausado"), T.WARN), "completed": (_("Baixado"), T.OK),
+                "failed": (_("Falhou"), T.ERR), "install_pending": (_("Instalando"), T.ACCENT2),
+                "installing": (_("Instalando"), T.ACCENT2), "installed": (_("Instalado"), T.OK),
+                "conflict": (_("Conflito"), T.WARN), "install_failed": (_("Falha ao instalar"), T.ERR),
+                "awaiting_choice": (_("Escolha: extrair?"), T.WARN)}.get(st)
 
     # ------------------------------------------------------------ desenho
     def _facts(self):
         e, r = self.r.extra, self.r
         facts = []
         if e.get("developer"):
-            facts.append(("Desenvolvedor", e["developer"]))
+            facts.append((_("Desenvolvedor"), e["developer"]))
         if e.get("year"):
-            facts.append(("Ano", e["year"]))
+            facts.append((_("Ano"), e["year"]))
         if r.genres:
-            facts.append(("Gênero", ", ".join(r.genres[:4])))
+            facts.append((_("Gênero"), ", ".join(r.genres[:4])))
         if e.get("typetag"):
-            facts.append(("Tipo", TYPE_LABEL.get(e["typetag"], e["typetag"])))
+            facts.append((_("Tipo"), TYPE_LABEL.get(e["typetag"], e["typetag"])))
         if e.get("license"):
-            facts.append(("Licença", e["license"]))
+            facts.append((_("Licença"), e["license"]))
         return facts
 
     def draw(self, g):
@@ -160,9 +161,9 @@ class GameScreen(Screen):
                 g.text(line, tx, dy, T.FONT_BODY, 16, T.TEXT)
                 dy += 21
             if len(lines) > 2:
-                g.text("Y  descrição completa", tx, dy, T.FONT_SEMI, 14, T.ACCENT2)
+                g.text(_("Y  descrição completa"), tx, dy, T.FONT_SEMI, 14, T.ACCENT2)
         else:
-            g.text("Sem descrição nesta fonte.", tx, dy, T.FONT_BODY, 16, T.DIM)
+            g.text(_("Sem descrição nesta fonte."), tx, dy, T.FONT_BODY, 16, T.DIM)
 
         # galeria
         gy = 312
@@ -182,15 +183,15 @@ class GameScreen(Screen):
                     g.pop_clip()
                 if i == self.shot:
                     g.rrect_outline(sx, gy, sw, shh, 10, 3, T.ACCENT2)
-            g.text("ESQ/DIR imagens  %d/%d" % (self.shot + 1, len(self.shots)), T.W - T.MARGIN, gy - 22,
+            g.text(_("ESQ/DIR imagens  %d/%d") % (self.shot + 1, len(self.shots)), T.W - T.MARGIN, gy - 22,
                    T.FONT_SEMI, 14, T.DIM, align="right")
             oy = gy + shh + 16
         else:
-            g.text("Sem imagens disponíveis para este jogo.", x, gy, T.FONT_BODY, 16, T.DIM)
+            g.text(_("Sem imagens disponíveis para este jogo."), x, gy, T.FONT_BODY, 16, T.DIM)
             oy = gy + 34
 
         # opções de download
-        g.text("Opções de download (%d)" % len(r.options), x, oy, T.FONT_SEMI, 19, T.TEXT)
+        g.text(_("Opções de download (%d)") % len(r.options), x, oy, T.FONT_SEMI, 19, T.TEXT)
         ly = oy + 30
         oh = T.H - T.FOOTER_H - ly - 10
         W.panel(g, x, ly, T.W - 2 * T.MARGIN, oh)
@@ -204,22 +205,22 @@ class GameScreen(Screen):
             if sel:
                 g.rrect(x + 6, yy, w - 12, self.OPT_H - 4, 10, T.PANEL_HI)
                 g.rrect(x + 6, yy, 5, self.OPT_H - 4, 2, T.ACCENT)
-            g.text(o.source_name or "Fonte", x + 26, yy + 6, T.FONT_SEMI, 18, T.TEXT, max_w=300)
+            g.text(o.source_name or _("Fonte"), x + 26, yy + 6, T.FONT_SEMI, 18, T.TEXT, max_w=300)
             fname = o.extra.get("filename") or o.uris[0].rsplit("/", 1)[-1]
             g.text(fname, x + 26, yy + 30, T.FONT_BODY, 14, T.MUTED, max_w=380, cut="start")
             bits = []
             if o.region:
-                bits.append(o.region)
+                bits.append(_(o.region))
             size = o.size_label or titles.human_size(o.file_size)
-            bits.append(size or "tamanho ?")
+            bits.append(size or _("tamanho ?"))
             if o.upload_date:
                 bits.append(str(o.upload_date)[:10])
-            bits.append("checksum" if o.has_checksum else "sem checksum")
+            bits.append("checksum" if o.has_checksum else _("sem checksum"))
             state = self._dl_state(o)
             rx = x + w - 24
             if state:
                 label, color = state
-                lw, _ = g.measure(label, T.FONT_SEMI, 14)
+                lw, __ = g.measure(label, T.FONT_SEMI, 14)
                 g.rrect(rx - lw - 20, yy + 14, lw + 20, 26, 13, (color[0], color[1], color[2], 50))
                 g.text(label, rx - 10, yy + 27, T.FONT_SEMI, 14, color, align="right", valign="middle")
                 rx -= lw + 34
@@ -242,5 +243,5 @@ class GameScreen(Screen):
 
     def hints(self):
         if self.show_desc:
-            return [("B", "Fechar")]
-        return [("A", "Baixar"), ("SELECT", "Imagens"), ("Y", "Descrição"), ("B", "Voltar")]
+            return [("B", _("Fechar"))]
+        return [("A", _("Baixar")), ("SELECT", _("Imagens")), ("Y", _("Descrição")), ("B", _("Voltar"))]

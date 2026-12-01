@@ -13,6 +13,7 @@
 - Antes de começar, confere o espaço livre. Thread com prioridade baixa,
   gravação em blocos e um download por vez (configurável).
 """
+from .i18n import _
 import hashlib
 import json
 import logging
@@ -203,25 +204,25 @@ class DownloadManager(object):
         item_key = "%s:%s" % (option.source_id, option.ext_id)
         prev = self.for_item(item_key)
         if prev and prev["status"] in ACTIVE:
-            raise ValueError("Esse download já está na fila.")
+            raise ValueError(_("Esse download já está na fila."))
         if prev and prev["status"] in ("awaiting_choice", "completed", "conflict", "install_failed") \
                 and prev["final_path"] and os.path.exists(prev["final_path"]):
-            raise ValueError("Já baixado: veja em Downloads para instalar.")
+            raise ValueError(_("Já baixado: veja em Downloads para instalar."))
         if prev and prev["status"] == "installed":
             paths = [p for p in json.loads(prev["installed_paths"] or "[]") if os.path.exists(p)]
             if paths:
-                raise ValueError("Já instalado: %s" % os.path.basename(paths[0]))
+                raise ValueError(_("Já instalado: %s") % os.path.basename(paths[0]))
         if prev and prev["status"] == "paused":
             self.resume(prev["id"])
             return prev["id"]
         pf = self.platforms.get(result.platform) if result.platform else None
         if pf is None:
-            raise ValueError("Não sei a plataforma deste jogo; não dá para escolher a pasta.")
+            raise ValueError(_("Não sei a plataforma deste jogo; não dá para escolher a pasta."))
         if not pf.exists:
-            raise ValueError("A pasta de %s não existe (%s). Ajuste em Ajustes → Pastas de ROMs."
-                             % (pf.platform.name, pf.path or "não encontrada"))
+            raise ValueError(_("A pasta de %s não existe (%s). Ajuste em Ajustes → Pastas de ROMs.")
+                             % (pf.platform.name, pf.path or _("não encontrada")))
         if not pf.writable:
-            raise ValueError("A pasta de %s é somente leitura." % pf.platform.name)
+            raise ValueError(_("A pasta de %s é somente leitura.") % pf.platform.name)
         staging = self.staging_dir_for(pf.path)
         extra = {"cover": cover_urls or [], "filename_hint": option.extra.get("filename"),
                  "extensions": pf.extensions}
@@ -294,7 +295,7 @@ class DownloadManager(object):
         """Instala (ou instala com outro nome) um download concluído, em segundo plano."""
         row = self.get(did)
         if not row or not row["final_path"] or not os.path.exists(row["final_path"]):
-            raise ValueError("O arquivo baixado não está mais no cartão.")
+            raise ValueError(_("O arquivo baixado não está mais no cartão."))
         extra = json.loads(row["extra"] or "{}")
         extra["rename"] = bool(rename)
         if extract is not None:
@@ -384,7 +385,7 @@ class DownloadManager(object):
                 self._run(did)
             except Exception as e:  # noqa: BLE001
                 log.exception("download %d", did)
-                self._update(did, status="failed", error="Erro inesperado: %s" % e)
+                self._update(did, status="failed", error=_("Erro inesperado: %s") % e)
             finally:
                 self._taken.discard(did)
                 self._signal.pop(did, None)
@@ -441,7 +442,7 @@ class DownloadManager(object):
         except net.NetError as e:
             self._update(did, status="failed", error=str(e), received=lv.received)
         except OSError as e:
-            self._update(did, status="failed", error="Erro de disco: %s" % (e.strerror or e),
+            self._update(did, status="failed", error=_("Erro de disco: %s") % (e.strerror or e),
                          received=lv.received)
 
     def _resolve(self, row):
@@ -451,7 +452,7 @@ class DownloadManager(object):
                 return resolvers.resolve(uri)
             except (resolvers.Unsupported, net.NetError) as e:
                 last = e
-        raise last or resolvers.Unsupported("Nenhum link utilizável.")
+        raise last or resolvers.Unsupported(_("Nenhum link utilizável."))
 
     # ------------------------------------------------------------ transferência
     def _hashers(self):
@@ -466,7 +467,7 @@ class DownloadManager(object):
     def _rehash_existing(self, did, part, size, lv):
         h = self._hashers()
         done = 0
-        lv.phase = "Conferindo parte já baixada"
+        lv.phase = _("Conferindo parte já baixada")
         with open(part, "rb") as f:
             while done < size:
                 self._check(did)
@@ -484,7 +485,7 @@ class DownloadManager(object):
             return
         free = shutil.disk_usage(staging).free
         if free < need + SAFETY_MARGIN:
-            raise net.NetError("space", "Espaço insuficiente: faltam %s (livres %s)" % (
+            raise net.NetError("space", _("Espaço insuficiente: faltam %s (livres %s)") % (
                 titles.human_size(need + SAFETY_MARGIN - free), titles.human_size(free)))
 
     def _fetch_http(self, did, row, res, part, lv):
@@ -503,7 +504,7 @@ class DownloadManager(object):
                 resp = urllib.request.urlopen(req, timeout=30, context=net.ssl_context())
             except urllib.error.HTTPError as e:
                 if e.code == 416 and offset and lv.total and offset >= lv.total:
-                    h, _ = self._rehash_existing(did, part, offset, lv)
+                    h, __ = self._rehash_existing(did, part, offset, lv)
                     lv.received = offset
                     return h
                 if e.code == 416:
@@ -513,14 +514,14 @@ class DownloadManager(object):
                     self._sleep(did, RETRY_DELAYS[attempt])
                     attempt += 1
                     continue
-                raise net.NetError("http", "O servidor respondeu HTTP %d" % e.code, e.code)
+                raise net.NetError("http", _("O servidor respondeu HTTP %d") % e.code, e.code)
             except (urllib.error.URLError, socket.timeout, ssl.SSLError, ConnectionError) as e:
                 if attempt < len(RETRY_DELAYS):
                     log.info("download %d: falha de rede (%s), tentando de novo", did, e)
                     self._sleep(did, RETRY_DELAYS[attempt])
                     attempt += 1
                     continue
-                raise net.NetError("offline", "Sem conexão: %s" % getattr(e, "reason", e))
+                raise net.NetError("offline", _("Sem conexão: %s") % getattr(e, "reason", e))
 
             with resp:
                 status = resp.status
@@ -564,12 +565,12 @@ class DownloadManager(object):
                         self._sleep(did, RETRY_DELAYS[attempt])
                         attempt += 1
                         continue
-                    raise net.NetError("offline", "A conexão caiu: %s" % e)
+                    raise net.NetError("offline", _("A conexão caiu: %s") % e)
                 if lv.total and lv.received < lv.total:
                     if attempt < len(RETRY_DELAYS) and accept:
                         attempt += 1
                         continue
-                    raise net.NetError("offline", "Download incompleto (%d de %d bytes)" % (lv.received, lv.total))
+                    raise net.NetError("offline", _("Download incompleto (%d de %d bytes)") % (lv.received, lv.total))
                 return h
 
     def _stream(self, did, resp, part, mode, h, lv):
@@ -629,10 +630,10 @@ class DownloadManager(object):
         try:
             smb.transport_for(server).get(path, part, lv.total, progress_speed, lambda: self._check(did))
         except smb.SmbError as e:
-            raise net.NetError("offline", "Samba: %s" % e)
+            raise net.NetError("offline", _("Samba: %s") % e)
         size = os.path.getsize(part)
         lv.total = lv.total or size
-        h, _ = self._rehash_existing(did, part, size, lv)
+        h, __ = self._rehash_existing(did, part, size, lv)
         lv.received = size
         return h
 
@@ -669,7 +670,7 @@ class DownloadManager(object):
                 os.remove(part)
                 self._update(did, status="failed", received=0, got_sha1=got["sha1"], got_md5=got["md5"],
                              got_crc32=got["crc32"], verified=0,
-                             error="Checksum não confere (%s esperado %s, obtido %s). O arquivo foi descartado."
+                             error=_("Checksum não confere (%s esperado %s, obtido %s). O arquivo foi descartado.")
                                    % (k.upper(), exp[k][:12], got[k][:12]))
                 log.warning("download %d: %s não confere", did, k)
                 return
@@ -679,7 +680,7 @@ class DownloadManager(object):
                      total=lv.total or lv.received, got_sha1=got["sha1"], got_md5=got["md5"],
                      got_crc32=got["crc32"], verified=1 if checked else None, finished_at=time.time())
         log.info("download %d concluído: %s (%s)", did, final, "verificado " + "/".join(checked) if checked
-                 else "sem checksum para conferir")
+                 else _("sem checksum para conferir"))
         if self.auto_install():
             self._install(did)
 
@@ -695,7 +696,7 @@ class DownloadManager(object):
         self._update(did, status="installing", error=None, extra=json.dumps(extra, ensure_ascii=False))
         lv = self.live.get(did) or Live(row["received"], row["total"])
         self.live[did] = lv
-        lv.phase, lv.phase_frac = "Instalando", None
+        lv.phase, lv.phase_frac = _("Instalando"), None
         self.wake()
         try:
             paths, note, already = installer.install(

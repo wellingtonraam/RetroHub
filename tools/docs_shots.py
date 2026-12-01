@@ -3,7 +3,8 @@
 Usa só conteúdo livre: Homebrew Hub e o servidor Samba de teste (homebrews).
 Rode antes tools\\make_sim_env.py e tools\\test_smb.py (cria o NAS de teste).
 
-Uso: .dev\\venv\\Scripts\\python.exe tools\\docs_shots.py
+Uso: .dev\\venv\\Scripts\\python.exe tools\\docs_shots.py [pt|en]
+     pt (padrão) grava em docs/img · en grava em docs/img/en
 """
 import http.server
 import io
@@ -23,10 +24,12 @@ from retrohub import net, smb  # noqa: E402
 from retrohub.app import App, _setup_logging  # noqa: E402
 from retrohub.env import Env  # noqa: E402
 from retrohub.search import GameResult, Option  # noqa: E402
+from retrohub.i18n import tr  # noqa: E402
 from retrohub.ui import theme as T  # noqa: E402
 from retrohub.ui.screens.main import MainScreen  # noqa: E402
 
-S.OUT = os.path.join(ROOT, "docs", "img")
+LANG = sys.argv[1] if len(sys.argv) > 1 else "pt"
+S.OUT = os.path.join(ROOT, "docs", "img") if LANG == "pt" else os.path.join(ROOT, "docs", "img", LANG)
 ANNALOG = "https://hh3.gbdev.io/static/database-nes/entries/annalog/annalog.nes"
 
 
@@ -38,7 +41,7 @@ def shot(app, name):
 def open_setting(app, ms, label):
     ms.select_tab(5)
     menu = ms.panel.menu
-    menu.sel = [i for i, it in enumerate(menu.items) if it["label"].startswith(label)][0]
+    menu.sel = [i for i, it in enumerate(menu.items) if it["label"].startswith(tr(label))][0]
     S.act(app, "a")
 
 
@@ -89,6 +92,8 @@ def main():
     env = Env(os.path.join(ROOT, "app"))
     _setup_logging(env)
     app = App(env)
+    from retrohub import i18n
+    i18n.set_language(LANG)
     app.set_theme("matrix")
     app.config.set("auto_install", True)
     # só conteúdo livre: remove fontes de teste com nomes comerciais
@@ -100,11 +105,11 @@ def main():
             app.downloads.uninstall(r["id"])
         app.downloads.remove(r["id"])
     nas = os.path.relpath(os.path.join(ROOT, ".dev", "sim", "nas"), "D:\\").replace("\\", "/")
-    server = smb.Server(name="Meu servidor", host="localhost", share="D$/" + nas)
+    server = smb.Server(name=("Meu servidor" if LANG == "pt" else "My server"), host="localhost", share="D$/" + nas)
     app.smb.save(server)
     src = app.store.source_by_url(server.url())
     sid = src["id"] if src else app.sources.add(server.url())
-    app.store.update_source(sid, name="Samba: Meu servidor")
+    app.store.update_source(sid, name="Samba: " + server.name)
     app.sync_sources([sid])
     app.data_changed()
 
@@ -183,7 +188,7 @@ def main():
     from retrohub.ui.screens.extract_policy import set_policy
     set_policy(app, "nes", "ask")
     base = sp.results[0]
-    zrow = {"id": 0, "source_id": 90, "ext_id": "docs-zip", "source_name": "Exemplo (servidor local)",
+    zrow = {"id": 0, "source_id": 90, "ext_id": "docs-zip", "source_name": ("Exemplo (servidor local)" if LANG == "pt" else "Example (local server)"),
             "title": "Annalog", "platform": "nes", "extra": "{}",
             "uris": '["http://127.0.0.1:%d/annalog.zip"]' % port}
     zres = GameResult([Option(zrow)])
@@ -241,7 +246,7 @@ def main():
     S.act(app, "up", "a")
     shot(app, "23-detalhes-da-pasta")
     S.act(app, "b", "b")
-    open_setting(app, ms, "Arquivos compactados")
+    open_setting(app, ms, "Arquivos compactados (.zip/.7z)")
     shot(app, "24-arquivos-compactados")
     S.act(app, "b")
     open_setting(app, ms, "Cache de imagens")
@@ -289,6 +294,14 @@ def main():
         S.pump(app, 0.8)
         shot(app, "29-tema-%s" % name)
     app.set_theme("matrix")
+
+    # ---- Escolha de idioma
+    from retrohub.ui.screens.language_screen import LanguageScreen
+    ls = LanguageScreen(app, first_run=True)
+    ls.sel = 0 if LANG == "pt" else 1
+    app.push(ls)
+    shot(app, "31-idioma")
+    app.pop()
 
     # ---- Sair (pergunta para reiniciar o EmulationStation)
     ms.select_tab(0)

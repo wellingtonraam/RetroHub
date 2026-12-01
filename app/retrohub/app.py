@@ -3,6 +3,7 @@
 O loop só redesenha quando algo muda (entrada, animação, relógio), e fica
 bloqueado em SDL_WaitEventTimeout no resto do tempo, para quase não usar CPU.
 """
+from .i18n import _
 import ctypes
 import logging
 import logging.handlers
@@ -76,7 +77,7 @@ class App(object):
             scale = float(os.environ.get("RETROHUB_SCALE", "1"))
             w, h = int(T.W * scale), int(T.H * scale)
             self.window = sdl2.SDL_CreateWindow(
-                ("RetroHub %s (simulador)" % VERSION).encode("utf-8"),
+                (_("RetroHub %s (simulador)") % VERSION).encode("utf-8"),
                 sdl2.SDL_WINDOWPOS_CENTERED, sdl2.SDL_WINDOWPOS_CENTERED, w, h,
                 sdl2.SDL_WINDOW_SHOWN | sdl2.SDL_WINDOW_RESIZABLE)
         if not self.window:
@@ -96,8 +97,10 @@ class App(object):
         sdl2.SDL_RenderSetLogicalSize(self.renderer, T.W, T.H)
 
         T.apply(self.config.get("theme", T.DEFAULT))
+        from . import i18n
+        i18n.set_language(self.config.get("language") or i18n.detect())
         self.gfx = Gfx(self.renderer, T.W, T.H, env.fonts_dir)
-        self._splash("Carregando…")
+        self._splash(_("Carregando…"))
         self.input = InputManager(self.config)
         from .platforms import PlatformRegistry
         from .tasks import TaskRunner
@@ -148,6 +151,21 @@ class App(object):
         g.text(message, T.W // 2, T.H // 2 + 46, T.FONT_SEMI, 20, T.MUTED, align="center", valign="middle")
         self.sdl2.SDL_RenderPresent(self.renderer)
 
+    def set_language(self, code):
+        """Troca o idioma e recria as telas (os textos das telas são montados ao criá-las)."""
+        from . import i18n
+        from .ui.screens.main import MainScreen
+        first = not self.config.get("language")
+        i18n.set_language(code)
+        self.config.set("language", code)
+        while self.stack:
+            self.stack.pop().on_exit()
+        main = MainScreen(self)
+        self.push(main)
+        if not first:
+            main.select_tab(len(main.tabs) - 1)       # volta para Ajustes
+        self.data_changed()
+
     def set_theme(self, name):
         self.T.apply(name)
         self.config.set("theme", self.T.CURRENT)
@@ -189,7 +207,7 @@ class App(object):
         if self.images.poll():
             changed = True
         while self._choices:
-            self.toast("\u201c%s\u201d baixado: escolha extrair ou manter em Downloads" % self._choices.pop(0),
+            self.toast(_("\u201c%s\u201d baixado: escolha extrair ou manter em Downloads") % self._choices.pop(0),
                        seconds=4)
             changed = True
         while self._installed_platforms:
@@ -310,17 +328,17 @@ class App(object):
         from .ui.screens.dialog import ConfirmDialog
         if isinstance(self.top, ConfirmDialog):
             return
-        self.push(ConfirmDialog(self, "Sair do RetroHub?", "Você voltará para o EmulationStation.",
-                                self.quit, yes="Sair", no="Ficar"))
+        self.push(ConfirmDialog(self, _("Sair do RetroHub?"), _("Você voltará para o EmulationStation."),
+                                self.quit, yes=_("Sair"), no=_("Ficar")))
 
     def quit(self):
         if self.installed_session and not getattr(self, "_asked_restart", False):
             from .ui.screens.dialog import ConfirmDialog
             self._asked_restart = True
             self.push(ConfirmDialog(
-                self, "Atualizar a biblioteca?",
-                "Você instalou jogos nesta sessão. O EmulationStation precisa reiniciar para mostrá-los.",
-                self._quit_restart_es, yes="Reiniciar ES", no="Só sair", on_no=self._quit_now))
+                self, _("Atualizar a biblioteca?"),
+                _("Você instalou jogos nesta sessão. O EmulationStation precisa reiniciar para mostrá-los."),
+                self._quit_restart_es, yes=_("Reiniciar ES"), no=_("Só sair"), on_no=self._quit_now))
             return
         self._quit_now()
 
@@ -411,7 +429,7 @@ class App(object):
         if self._toast:
             msg, until = self._toast
             if time.monotonic() < until:
-                tw, _ = g.measure(msg, T.FONT_SEMI, 22)
+                tw, __ = g.measure(msg, T.FONT_SEMI, 22)
                 x = (T.W - tw) // 2 - 28
                 y = T.H - T.FOOTER_H - 80
                 g.rrect(x, y, tw + 56, 56, 28, T.a(T.SUNKEN, 240))
@@ -513,11 +531,16 @@ def main(app_dir):
     try:
         app = App(env)
         from .ui.screens.main import MainScreen
-        app.run(MainScreen(app))
+        if not app.config.get("language"):
+            from .ui.screens.language_screen import LanguageScreen
+            app.stack.append(MainScreen(app))     # fica embaixo da escolha de idioma
+            app.run(LanguageScreen(app, first_run=True))
+        else:
+            app.run(MainScreen(app))
         return 0
     except Exception:
         log.error("erro fatal:\n%s", traceback.format_exc())
-        sys.stderr.write("RetroHub falhou. Veja o log em %s\n" % log_path)
+        sys.stderr.write(_("RetroHub falhou. Veja o log em %s\n") % log_path)
         return 1
     finally:
         if app is not None:

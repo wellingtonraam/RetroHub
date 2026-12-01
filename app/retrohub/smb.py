@@ -11,6 +11,7 @@ Dois transportes, mesma interface:
 Servidores ficam na configuração do RetroHub (config "smb_servers") e podem ser
 importados do servers.conf do SMBrowser (nome|servidor|compartilhamento|usuario|dominio|senha).
 """
+from .i18n import _
 import logging
 import os
 import re
@@ -51,7 +52,7 @@ def explain(text):
         if any(k in text for k in keys):
             return msg
     m = re.search(r"NT_STATUS_[A-Z_0-9]+", text or "")
-    return "Erro SMB: %s" % m.group(0) if m else (text or "erro desconhecido").strip().splitlines()[-1][:160]
+    return _("Erro SMB: %s") % m.group(0) if m else (text or _("erro desconhecido")).strip().splitlines()[-1][:160]
 
 
 # ------------------------------------------------------------------ servidores
@@ -87,7 +88,7 @@ def parse_smb_url(url):
     p = urllib.parse.urlsplit(url)
     parts = [urllib.parse.unquote(x) for x in p.path.split("/") if x]
     if p.scheme != "smb" or not p.hostname or not parts:
-        raise SmbError("Endereço Samba inválido: %s" % url)
+        raise SmbError(_("Endereço Samba inválido: %s") % url)
     return p.hostname, parts[0], "/".join(parts[1:])
 
 
@@ -182,17 +183,17 @@ class SmbClient(object):
 
     def run(self, commands, timeout=120):
         if not smbclient_path():
-            raise SmbError("O programa smbclient não está instalado (o SMBrowser oferece instalar).")
+            raise SmbError(_("O programa smbclient não está instalado (o SMBrowser oferece instalar)."))
         auth = self._auth()
         try:
             for attempt in (1, 2):
                 p = subprocess.Popen(self._args(auth) + ["-c", commands], stdout=subprocess.PIPE,
                                      stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
                 try:
-                    out, _ = p.communicate(timeout=timeout)
+                    out, __ = p.communicate(timeout=timeout)
                 except subprocess.TimeoutExpired:
                     p.kill()
-                    raise SmbError("Tempo esgotado: o servidor não respondeu.")
+                    raise SmbError(_("Tempo esgotado: o servidor não respondeu."))
                 text = out.decode("utf-8", "replace")
                 if p.returncode != 0 and not self.smb1 and PROTO_ERR.search(text) and attempt == 1:
                     self.smb1 = True
@@ -233,7 +234,7 @@ class SmbClient(object):
     def iter_recursive(self, path, prefix="", check=None):
         """Lista recursiva em fluxo: cada arquivo sai assim que o smbclient o imprime."""
         if not smbclient_path():
-            raise SmbError("O programa smbclient não está instalado (o SMBrowser oferece instalar).")
+            raise SmbError(_("O programa smbclient não está instalado (o SMBrowser oferece instalar)."))
         auth = self._auth()
         p = None
         try:
@@ -263,7 +264,7 @@ class SmbClient(object):
     def get(self, remote, local, size, progress, check):
         """Baixa remote para local, retomando se local já existe (reget). progress(bytes) é chamado."""
         if not smbclient_path():
-            raise SmbError("O programa smbclient não está instalado.")
+            raise SmbError(_("O programa smbclient não está instalado."))
         auth = self._auth()
         try:
             cmd = "reget %s %s" % (self._q(remote.replace("/", "\\")), self._q(local))
@@ -371,13 +372,13 @@ class Unc(object):
 
     def test(self):
         if not os.path.isdir(self._full(self.s.base_path)):
-            raise SmbError("Pasta não encontrada ou sem acesso: %s" % self._full(self.s.base_path))
+            raise SmbError(_("Pasta não encontrada ou sem acesso: %s") % self._full(self.s.base_path))
         return True
 
     def list(self, base, limit=100000):
         root = self._full(base)
         if not os.path.isdir(root):
-            raise SmbError("Pasta não encontrada ou sem acesso: %s" % root)
+            raise SmbError(_("Pasta não encontrada ou sem acesso: %s") % root)
         out = []
         for dp, dn, fn in os.walk(root):
             dn[:] = [d for d in dn if not d.startswith(".")]
@@ -395,7 +396,7 @@ class Unc(object):
     def list_dir(self, path, prefix=""):
         root = self._full(path)
         if not os.path.isdir(root):
-            raise SmbError("Pasta não encontrada ou sem acesso: %s" % root)
+            raise SmbError(_("Pasta não encontrada ou sem acesso: %s") % root)
         files, dirs = [], []
         for de in os.scandir(root):
             if de.name.startswith("."):

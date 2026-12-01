@@ -1,4 +1,5 @@
 """Aba Explorar: catálogo em grade de capas, com filtro por plataforma e gênero."""
+from ...i18n import _
 from collections import Counter
 
 from . import Panel
@@ -63,7 +64,7 @@ class ExplorePanel(Panel):
             else:
                 self.all = result[0]
             counts = Counter(g for r in self.all for g in r.genres[:3])
-            self.genres = [g for g, _ in counts.most_common(14)]
+            self.genres = [g for g, __ in counts.most_common(14)]
             if self.genre not in self.genres:
                 self.genre = None
             self._apply()
@@ -91,7 +92,7 @@ class ExplorePanel(Panel):
         if action == "y":
             self.sort = (self.sort + 1) % len(SORTS)
             self.run()
-            self.app.toast("Ordenar: %s" % SORTS[self.sort][1])
+            self.app.toast(_("Ordenar: %s") % SORTS[self.sort][1])
             return True
         if self.focus == "platforms":
             if action in ("left", "right"):
@@ -148,7 +149,7 @@ class ExplorePanel(Panel):
         start = max(0, sel_idx - 6)
         for i in range(start, len(labels)):
             label = labels[i]
-            tw, _ = g.measure(label, T.FONT_SEMI, 16)
+            tw, __ = g.measure(label, T.FONT_SEMI, 16)
             cw = tw + 26
             if cx + cw > x + w:
                 break
@@ -174,11 +175,11 @@ class ExplorePanel(Panel):
         top = y + self._grid_top()
         gh = h - self._grid_top()
         if self.busy and not self.items:
-            g.text("Carregando catálogo…", x + w // 2, top + gh // 2, T.FONT_BODY, 20, T.DIM, align="center")
+            g.text(_("Carregando catálogo…"), x + w // 2, top + gh // 2, T.FONT_BODY, 20, T.DIM, align="center")
             return
         if not self.items:
-            W.empty_state(g, x, top, w, gh, "Nada por aqui", "Nenhum jogo nas fontes ativas para esse filtro. "
-                          "Sincronize ou adicione fontes na aba Fontes.")
+            W.empty_state(g, x, top, w, gh, _("Nada por aqui"), _("Nenhum jogo nas fontes ativas para esse filtro. "
+                          "Sincronize ou adicione fontes na aba Fontes."))
             return
         cw = (w - GAP * (COLS - 1)) // COLS
         g.push_clip(x - 8, top - 8, w + 16, gh + 8)
@@ -199,5 +200,5 @@ class ExplorePanel(Panel):
 
     def hints(self):
         if self.focus in ("platforms", "genres"):
-            return [("ESQ/DIR", "Filtrar"), ("Y", "Ordenar")]
-        return [("A", "Ver jogo"), ("SELECT", "Imagens"), ("Y", "Ordenar")]
+            return [("ESQ/DIR", _("Filtrar")), ("Y", _("Ordenar"))]
+        return [("A", _("Ver jogo")), ("SELECT", _("Imagens")), ("Y", _("Ordenar"))]

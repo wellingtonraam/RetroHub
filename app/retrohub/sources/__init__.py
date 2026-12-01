@@ -9,6 +9,7 @@ tem um "provider" que sabe ler aquele formato:
 
 Estados: pending (aguardando) · syncing · ok · error · offline · disabled
 """
+from ..i18n import _
 import logging
 import threading
 import time
@@ -96,13 +97,13 @@ class SourceManager(object):
         """Adiciona uma fonte por URL/caminho. Retorna o id. Lança ValueError se inválida/duplicada."""
         url = (url or "").strip()
         if not url:
-            raise ValueError("Informe uma URL ou arquivo.")
+            raise ValueError(_("Informe uma URL ou arquivo."))
         if " " in url and url.startswith("http"):
-            raise ValueError("A URL não pode ter espaços.")
+            raise ValueError(_("A URL não pode ter espaços."))
         if not (url.startswith(("http://", "https://", "file://", "smb://", "/")) or (len(url) > 2 and url[1] == ":")):
-            raise ValueError("Use uma URL http(s)://, smb:// ou o caminho de um arquivo .json.")
+            raise ValueError(_("Use uma URL http(s)://, smb:// ou o caminho de um arquivo .json."))
         if self.store.source_by_url(url):
-            raise ValueError("Essa fonte já foi adicionada.")
+            raise ValueError(_("Essa fonte já foi adicionada."))
         return self.store.add_source(url, detect_kind(url))
 
     def remove(self, sid):
@@ -123,11 +124,11 @@ class SourceManager(object):
             return None
         provider = PROVIDERS.get(src["kind"])
         if provider is None:
-            self.store.update_source(sid, status="error", error="Tipo de fonte desconhecido: %s" % src["kind"])
+            self.store.update_source(sid, status="error", error=_("Tipo de fonte desconhecido: %s") % src["kind"])
             return self.store.source(sid)
         self._cancel.discard(sid)
         self.store.update_source(sid, status="syncing", error=None)
-        self.progress.set(sid, "Conectando…", 0.0)
+        self.progress.set(sid, _("Conectando…"), 0.0)
         self.wake()
 
         def report(text, fraction=None):
@@ -189,7 +190,7 @@ class SourceManager(object):
                      "sem mudanças" if result.not_modified else ("incremental" if result.incremental else "completa"))
         except _Cancelled:
             if self.store.source(sid):
-                self.store.update_source(sid, status="error", error="Sincronização cancelada")
+                self.store.update_source(sid, status="error", error=_("Sincronização cancelada"))
         except net.NetError as e:
             status = "offline" if e.kind in ("offline", "timeout") else "error"
             self.store.update_source(sid, status=status, error=str(e))
@@ -198,7 +199,7 @@ class SourceManager(object):
             self.store.update_source(sid, status="error", error=str(e))
             log.warning("fonte %s inválida: %s", src["url"], e)
         except Exception as e:  # noqa: BLE001
-            self.store.update_source(sid, status="error", error="Erro inesperado: %s" % e)
+            self.store.update_source(sid, status="error", error=_("Erro inesperado: %s") % e)
             log.exception("fonte %s", src["url"])
         finally:
             self.progress.clear(sid)

@@ -3,6 +3,7 @@
 Abas que dependem de etapas futuras mostram o que chega em cada etapa (sem
 dados falsos).
 """
+from ...i18n import _
 import time
 
 from . import Panel, Screen
@@ -36,34 +37,43 @@ class SoonPanel(Panel):
         self.stage = stage
 
     def draw(self, g, x, y, w, h):
-        W.empty_state(g, x, y, w, h, self.title, self.message, badge="ETAPA %d" % self.stage)
+        W.empty_state(g, x, y, w, h, self.title, self.message, badge=_("ETAPA %d") % self.stage)
 
 
 class SettingsPanel(Panel):
     def __init__(self, screen):
         Panel.__init__(self, screen)
         self.menu = W.ListMenu([
-            {"label": "Configurar controle", "action": self._wizard},
-            {"label": "Teste de controle", "action": lambda: self.app.push(InputTest(self.app))},
-            {"label": "Informações do sistema", "action": lambda: self.app.push(SystemInfoScreen(self.app))},
-            {"label": "Pastas de ROMs", "action": self._platforms},
-            {"label": "Tema", "detail": T.THEMES[T.CURRENT]["label"], "action": self._theme},
-            {"label": "Cache de imagens", "action": self._cache_menu},
-            {"label": "Instalação automática", "detail": self._auto_label(), "action": self._toggle_auto},
-            {"label": "Arquivos compactados (.zip/.7z)", "detail": "por plataforma", "action": self._extract},
-            {"label": "Sobre", "detail": "RetroHub %s" % VERSION,
-             "action": lambda: self.app.toast("RetroHub %s · %s" % (VERSION, self.app.env.mode_label))},
-            {"label": "Sair do RetroHub", "action": self.app.confirm_quit},
+            {"label": _("Configurar controle"), "action": self._wizard},
+            {"label": _("Teste de controle"), "action": lambda: self.app.push(InputTest(self.app))},
+            {"label": _("Informações do sistema"), "action": lambda: self.app.push(SystemInfoScreen(self.app))},
+            {"label": _("Pastas de ROMs"), "action": self._platforms},
+            {"label": "Idioma / Language", "detail": self._lang_label(), "action": self._language},
+            {"label": _("Tema"), "detail": T.THEMES[T.CURRENT]["label"], "action": self._theme},
+            {"label": _("Cache de imagens"), "action": self._cache_menu},
+            {"label": _("Instalação automática"), "detail": self._auto_label(), "action": self._toggle_auto},
+            {"label": _("Arquivos compactados (.zip/.7z)"), "detail": _("por plataforma"), "action": self._extract},
+            {"label": _("Sobre"), "detail": _("RetroHub %s") % VERSION,
+             "action": lambda: self.app.toast(_("RetroHub %s · %s") % (VERSION, self.app.env.mode_label))},
+            {"label": _("Sair do RetroHub"), "action": self.app.confirm_quit},
         ])
+
+    def _lang_label(self):
+        from ... import i18n
+        return dict(i18n.LANGUAGES).get(i18n.current(), "")
+
+    def _language(self):
+        from .language_screen import LanguageScreen
+        self.app.push(LanguageScreen(self.app))
 
     def _theme(self):
         order = T.ORDER
         nxt = order[(order.index(T.CURRENT) + 1) % len(order)]
         self.app.set_theme(nxt)
         for it in self.menu.items:
-            if it["label"] == "Tema":
+            if it["label"] == _("Tema"):
                 it["detail"] = T.THEMES[nxt]["label"]
-        self.app.toast("Tema: %s" % T.THEMES[nxt]["label"])
+        self.app.toast(_("Tema: %s") % T.THEMES[nxt]["label"])
 
     def _extract(self):
         from .extract_policy import ExtractPolicyScreen
@@ -76,9 +86,9 @@ class SettingsPanel(Panel):
         on = not self.app.config.get("auto_install", True)
         self.app.config.set("auto_install", on)
         for it in self.menu.items:
-            if it["label"] == "Instalação automática":
+            if it["label"] == _("Instalação automática"):
                 it["detail"] = self._auto_label()
-        self.app.toast("Instalação automática %s" % self._auto_label())
+        self.app.toast(_("Instalação automática %s") % self._auto_label())
 
     def _cache_menu(self):
         from .dialog import ActionMenu, ConfirmDialog
@@ -88,22 +98,22 @@ class SettingsPanel(Panel):
         def set_limit(mb):
             self.app.config.set("image_cache_mb", mb)
             self.app.images.set_limit(mb)
-            self.app.toast("Limite do cache: %d MB" % mb)
+            self.app.toast(_("Limite do cache: %d MB") % mb)
 
         def clear():
             removed = self.app.images.clear_disk()
             self.app.images.clear_memory()
-            self.app.toast("Cache limpo (%d arquivos)" % removed)
-        opts = [("Limpar cache de imagens", lambda: self.app.push(ConfirmDialog(
-            self.app, "Limpar cache?", "As capas serão baixadas de novo quando aparecerem.", clear,
-            yes="Limpar")))]
+            self.app.toast(_("Cache limpo (%d arquivos)") % removed)
+        opts = [(_("Limpar cache de imagens"), lambda: self.app.push(ConfirmDialog(
+            self.app, _("Limpar cache?"), _("As capas serão baixadas de novo quando aparecerem."), clear,
+            yes=_("Limpar"))))]
         for mb in (100, 300, 600):
             if mb != limit:
-                opts.append(("Limitar a %d MB" % mb, lambda mb=mb: set_limit(mb)))
-        self.app.push(ActionMenu(self.app, "Cache de imagens", opts, info=[
-            ("Em uso", "%.1f MB em %d imagens" % (used / 1048576.0, n)),
-            ("Limite", "%d MB" % limit),
-            ("Local", self.app.images.dir),
+                opts.append((_("Limitar a %d MB") % mb, lambda mb=mb: set_limit(mb)))
+        self.app.push(ActionMenu(self.app, _("Cache de imagens"), opts, info=[
+            (_("Em uso"), _("%.1f MB em %d imagens") % (used / 1048576.0, n)),
+            (_("Limite"), "%d MB" % limit),
+            (_("Local"), self.app.images.dir),
         ]))
 
     def _platforms(self):
@@ -113,7 +123,7 @@ class SettingsPanel(Panel):
     def _wizard(self):
         devs = list(self.app.input.devices.values())
         if not devs:
-            self.app.toast("Nenhum controle detectado.")
+            self.app.toast(_("Nenhum controle detectado."))
             return
         self.app.push(ControllerWizard(self.app, devs[0]))
 
@@ -125,19 +135,19 @@ class SettingsPanel(Panel):
         self.menu.draw(g, x + 12, y + 12, w - 24, h - 24)
 
     def hints(self):
-        return [("A", "Abrir")]
+        return [("A", _("Abrir"))]
 
 
 class MainScreen(Screen):
     def __init__(self, app):
         Screen.__init__(self, app)
         self.tabs = [
-            ("Início", HomePanel(self)),
-            ("Explorar", ExplorePanel(self)),
-            ("Pesquisa", SearchPanel(self)),
-            ("Downloads", DownloadsPanel(self)),
-            ("Fontes", SourcesPanel(self)),
-            ("Ajustes", SettingsPanel(self)),
+            (_("Início"), HomePanel(self)),
+            (_("Explorar"), ExplorePanel(self)),
+            (_("Pesquisa"), SearchPanel(self)),
+            (_("Downloads"), DownloadsPanel(self)),
+            (_("Fontes"), SourcesPanel(self)),
+            (_("Ajustes"), SettingsPanel(self)),
         ]
         self.tab = 0
         self.indicator_x = None
@@ -196,53 +206,53 @@ class MainScreen(Screen):
         x = T.W - T.MARGIN
         if bat is not None:
             label = "%d%%%s" % (bat, "+" if charging else "")
-            tw, _ = g.measure(label, T.FONT_SEMI, 20)
+            tw, __ = g.measure(label, T.FONT_SEMI, 20)
             x -= tw
             g.text(label, x, 32, T.FONT_SEMI, 20, T.ERR if bat < 15 and not charging else T.TEXT, valign="middle")
             x -= 20
         if clock:
-            tw, _ = g.measure(clock, T.FONT_BOLD, 22)
+            tw, __ = g.measure(clock, T.FONT_BOLD, 22)
             x -= tw
             g.text(clock, x, 32, T.FONT_BOLD, 22, T.TEXT, valign="middle")
             x -= 20
         if net is not None:
             label = "ONLINE" if net else "OFFLINE"
-            tw, _ = g.measure(label, T.FONT_SEMI, 16)
+            tw, __ = g.measure(label, T.FONT_SEMI, 16)
             x -= tw + 20
             g.rrect(x, 18, tw + 20, 28, 14, T.PANEL_HI)
             g.text(label, x + 10, 32, T.FONT_SEMI, 16, T.OK if net else T.MUTED, valign="middle")
             x -= 16
         active, frac = self.app.downloads.overall_progress()
         if active:
-            label = ("BAIXANDO %d%%" % int(frac * 100)) if frac is not None else ("%d NA FILA" % active)
-            tw, _ = g.measure(label, T.FONT_SEMI, 16)
+            label = (_("BAIXANDO %d%%") % int(frac * 100)) if frac is not None else ("%d NA FILA" % active)
+            tw, __ = g.measure(label, T.FONT_SEMI, 16)
             x -= tw + 20
             g.rrect(x, 18, tw + 20, 28, 14, T.a(T.ACCENT2, 50))
             g.text(label, x + 10, 32, T.FONT_SEMI, 16, T.ACCENT2, valign="middle")
             x -= 16
         if not self.app.env.is_device:
-            tw, _ = g.measure("SIMULADOR", T.FONT_SEMI, 16)
+            tw, __ = g.measure("SIMULADOR", T.FONT_SEMI, 16)
             x -= tw + 20
             g.rrect(x, 18, tw + 20, 28, 14, T.a(T.WARN, 50))
             g.text("SIMULADOR", x + 10, 32, T.FONT_SEMI, 16, T.WARN, valign="middle")
 
     def _draw_tabs(self, g):
         y = T.TABBAR_Y
-        total = sum(g.measure(t, T.FONT_SEMI, 22)[0] + 44 for t, _ in self.tabs) + 8 * (len(self.tabs) - 1)
+        total = sum(g.measure(t, T.FONT_SEMI, 22)[0] + 44 for t, __ in self.tabs) + 8 * (len(self.tabs) - 1)
         x = (T.W - total) // 2
         lw = W.glyph_width(g, "L1")
         W.button_glyph(g, T.MARGIN, y + 12, "L1")
         W.button_glyph(g, T.W - T.MARGIN - lw, y + 12, "R1")
         rects = []
-        for i, (title, _) in enumerate(self.tabs):
-            tw, _ = g.measure(title, T.FONT_SEMI, 22)
+        for i, (title, __) in enumerate(self.tabs):
+            tw, __ = g.measure(title, T.FONT_SEMI, 22)
             rects.append((x, tw + 44))
             x += tw + 44 + 8
         self._tab_rects = rects
         ix = self.indicator_x if self.indicator_x is not None else rects[self.tab][0]
         iw = rects[self.tab][1]
         g.rrect(ix, y + 6, iw, 40, 20, T.ACCENT)
-        for i, (title, _) in enumerate(self.tabs):
+        for i, (title, __) in enumerate(self.tabs):
             tx, tw = rects[i]
             sel = i == self.tab
             g.text(title, tx + tw // 2, y + 26, T.FONT_SEMI, 22,
@@ -255,4 +265,4 @@ class MainScreen(Screen):
         self.panel.draw(g, T.MARGIN, T.CONTENT_Y, T.W - 2 * T.MARGIN, T.CONTENT_H)
 
     def hints(self):
-        return self.panel.hints() + [("B", "Voltar" if self.tab else "Sair"), ("L1/R1", "Abas")]
+        return self.panel.hints() + [("B", _("Voltar") if self.tab else _("Sair")), ("L1/R1", _("Abas"))]

@@ -3,6 +3,7 @@
 A recomendação vem do formato: o es_systems.cfg diz se o sistema (e o
 emulador configurado nele) abre .zip/.7z direto.
 """
+from ...i18n import _
 from . import Screen
 from .dialog import ActionMenu
 from .. import theme as T
@@ -30,18 +31,18 @@ def set_policy(app, pid, policy):
 def recommendation(pf, kind):
     ext = "." + kind
     if pf is None:
-        return "Plataforma desconhecida."
+        return _("Plataforma desconhecida.")
     if ext in pf.extensions:
-        return ("Esta plataforma abre %s direto no EmulationStation: manter compactado economiza espaço. "
-                "Extraia se o núcleo que você usa não abrir compactados." % ext)
-    return "Esta plataforma não abre %s: é preciso extrair." % ext
+        return (_("Esta plataforma abre %s direto no EmulationStation: manter compactado economiza espaço. "
+                "Extraia se o núcleo que você usa não abrir compactados.") % ext)
+    return _("Esta plataforma não abre %s: é preciso extrair.") % ext
 
 
 def ask_extract(app, pid, kind, on_choice, title=None):
     """Mostra a pergunta. on_choice(extract: bool) é chamado depois da escolha."""
     pf = app.platforms.get(pid)
     p = BY_ID.get(pid)
-    name = p.name if p else "esta plataforma"
+    name = p.name if p else _("esta plataforma")
     accepts = pf is not None and ("." + kind) in pf.extensions
 
     def choose(extract, remember):
@@ -50,17 +51,17 @@ def ask_extract(app, pid, kind, on_choice, title=None):
             app.toast("%s: %s" % (name, POLICY_LABEL["extract" if extract else "keep"].lower()))
         on_choice(extract)
 
-    opts = [("Extrair", lambda: choose(True, False))]
+    opts = [(_("Extrair"), lambda: choose(True, False))]
     if accepts:
-        opts.append(("Manter compactado (.%s)" % kind, lambda: choose(False, False)))
-    opts.append(("Sempre extrair para %s" % name, lambda: choose(True, True)))
+        opts.append((_("Manter compactado (.%s)") % kind, lambda: choose(False, False)))
+    opts.append((_("Sempre extrair para %s") % name, lambda: choose(True, True)))
     if accepts:
-        opts.append(("Sempre manter compactado para %s" % name, lambda: choose(False, True)))
-    info = [("Arquivo", "compactado .%s" % kind),
-            ("Plataforma", "%s · aceita %s" % (name, " ".join(e for e in (pf.extensions if pf else [])
-                                                               if e in (".zip", ".7z")) or "nenhum compactado")),
-            ("Sugestão", recommendation(pf, kind))]
-    app.push(ActionMenu(app, title or "Como instalar?", opts, info=info))
+        opts.append((_("Sempre manter compactado para %s") % name, lambda: choose(False, True)))
+    info = [(_("Arquivo"), _("compactado .%s") % kind),
+            (_("Plataforma"), _("%s · aceita %s") % (name, " ".join(e for e in (pf.extensions if pf else [])
+                                                               if e in (".zip", ".7z")) or _("nenhum compactado"))),
+            (_("Sugestão"), recommendation(pf, kind))]
+    app.push(ActionMenu(app, title or _("Como instalar?"), opts, info=info))
 
 
 class ExtractPolicyScreen(Screen):
@@ -89,7 +90,7 @@ class ExtractPolicyScreen(Screen):
         elif action in ("a", "right", "left"):
             pid = self.rows[self.sel].id
             if pid == "arcade":
-                self.app.toast("Arcade fica sempre compactado (o romset precisa do .zip).")
+                self.app.toast(_("Arcade fica sempre compactado (o romset precisa do .zip)."))
                 return True
             opts = self._options(pid)
             cur = get_policy(self.app, pid)
@@ -102,9 +103,9 @@ class ExtractPolicyScreen(Screen):
 
     def draw(self, g):
         g.backdrop()
-        g.text("ARQUIVOS COMPACTADOS", T.MARGIN, 30, T.FONT_PIXEL, 20, T.ACCENT)
-        g.text("O que fazer com .zip/.7z baixados, por plataforma. A sugestão vem do que o seu "
-               "EmulationStation aceita.", T.MARGIN, 64, T.FONT_BODY, 17, T.MUTED, max_w=T.W - 2 * T.MARGIN)
+        g.text(_("ARQUIVOS COMPACTADOS"), T.MARGIN, 30, T.FONT_PIXEL, 20, T.ACCENT)
+        g.text(_("O que fazer com .zip/.7z baixados, por plataforma. A sugestão vem do que o seu "
+               "EmulationStation aceita."), T.MARGIN, 64, T.FONT_BODY, 17, T.MUTED, max_w=T.W - 2 * T.MARGIN)
         x, y, w = T.MARGIN, 100, T.W - 2 * T.MARGIN
         h = T.H - T.FOOTER_H - y - 12
         W.panel(g, x, y, w, h)
@@ -118,13 +119,13 @@ class ExtractPolicyScreen(Screen):
             cy = ry + (self.ROW_H - 4) // 2
             g.text(p.name, x + 28, cy, T.FONT_SEMI, 19, T.TEXT, valign="middle", max_w=260)
             acc = [e for e in (pf.extensions if pf else []) if e in (".zip", ".7z")]
-            g.text("abre " + " ".join(acc) if acc else "não abre compactados", x + 300, cy, T.FONT_BODY, 16,
+            g.text(_("abre %s") % " ".join(acc) if acc else _("não abre compactados"), x + 300, cy, T.FONT_BODY, 16,
                    T.MUTED, valign="middle")
             pol = get_policy(self.app, p.id)
-            label = "Sempre compactado (romset)" if p.id == "arcade" else POLICY_LABEL[pol]
+            label = _("Sempre compactado (romset)") if p.id == "arcade" else POLICY_LABEL[pol]
             color = T.ACCENT2 if pol != "ask" else T.TEXT
             g.text(label, x + w - 28, cy, T.FONT_SEMI, 17, color, align="right", valign="middle")
             ry += self.ROW_H
 
     def hints(self):
-        return [("A", "Mudar"), ("B", "Voltar")]
+        return [("A", _("Mudar")), ("B", _("Voltar"))]

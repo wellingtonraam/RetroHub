@@ -19,6 +19,7 @@ Regras:
   pelo tamanho descompactado, extrai numa pasta temporária na mesma partição e
   só então move (rename atômico) para o destino.
 """
+from .i18n import _
 import gzip
 import hashlib
 import logging
@@ -50,7 +51,7 @@ class NeedsChoice(Exception):
     """O arquivo é compactado e a política da plataforma é perguntar."""
 
     def __init__(self, kind, accepts_archive):
-        Exception.__init__(self, "Escolha se o arquivo .%s deve ser extraído ou mantido compactado." % kind)
+        Exception.__init__(self, _("Escolha se o arquivo .%s deve ser extraído ou mantido compactado.") % kind)
         self.kind = kind
         self.accepts_archive = accepts_archive
 
@@ -70,7 +71,7 @@ def accepts(pf, kind):
 
 class Conflict(Exception):
     def __init__(self, paths):
-        Exception.__init__(self, "Já existe arquivo diferente com o mesmo nome: %s" % ", ".join(paths))
+        Exception.__init__(self, _("Já existe arquivo diferente com o mesmo nome: %s") % ", ".join(paths))
         self.paths = paths
 
 
@@ -102,7 +103,7 @@ def _run(args, timeout):
     except subprocess.TimeoutExpired:
         p.kill()
         out, err = p.communicate()
-        raise InstallError("O 7-Zip demorou demais e foi interrompido.")
+        raise InstallError(_("O 7-Zip demorou demais e foi interrompido."))
     return _Result(p.returncode, out, err)
 
 
@@ -144,7 +145,7 @@ def list_members(path, kind):
     if kind == "7z":
         exe = seven_zip()
         if not exe:
-            raise InstallError("Arquivo .7z, mas o 7-Zip não está instalado no sistema.")
+            raise InstallError(_("Arquivo .7z, mas o 7-Zip não está instalado no sistema."))
         out = _run([exe, "l", "-slt", "-ba", path], 120).stdout.decode("utf-8", "replace")
         members, cur = [], {}
         for line in out.splitlines() + [""]:
@@ -162,7 +163,7 @@ def list_members(path, kind):
         inner = base[:-3] if base.lower().endswith(".gz") else base + ".bin"
         return [Member(re.sub(r"^\d+-", "", inner), 0)]
     if kind == "rar":
-        raise InstallError("Arquivos .rar não são suportados para extração.")
+        raise InstallError(_("Arquivos .rar não são suportados para extração."))
     return []
 
 
@@ -189,7 +190,7 @@ def extract_members(path, kind, names, out_dir, check=None):
         args = [exe, "x", "-y", "-o" + out_dir, path] + list(names)
         r = _run(args, 3600)
         if r.returncode != 0:
-            raise InstallError("7-Zip falhou: %s" % r.stderr.decode("utf-8", "replace")[-200:])
+            raise InstallError(_("7-Zip falhou: %s") % r.stderr.decode("utf-8", "replace")[-200:])
         return
     if kind == "gz":
         target = os.path.join(out_dir, names[0])
@@ -202,7 +203,7 @@ def extract_members(path, kind, names, out_dir, check=None):
                     break
                 dst.write(buf)
         return
-    raise InstallError("Formato não suportado.")
+    raise InstallError(_("Formato não suportado."))
 
 
 def sha1_file(path):
@@ -256,37 +257,37 @@ def make_plan(file_path, filename, title, platform_id, platforms, extract=None):
         target = platform_for_ext(ext, platform_id, platforms)
         if target is None:
             accepted = " ".join(pf.extensions) if pf else "—"
-            raise InstallError("A extensão %s não é aceita por %s (aceita: %s)."
-                               % (ext or "(sem extensão)", pf.platform.name if pf else "nenhuma plataforma",
+            raise InstallError(_("A extensão %s não é aceita por %s (aceita: %s).")
+                               % (ext or _("(sem extensão)"), pf.platform.name if pf else _("nenhuma plataforma"),
                                   accepted))
-        note = "" if target is pf else "Instalado em %s (pela extensão %s)." % (target.platform.name, ext)
+        note = "" if target is pf else _("Instalado em %s (pela extensão %s).") % (target.platform.name, ext)
         return Plan("as_is", target, [(None, os.path.join(target.path, filename))], note), kind
 
     if pf is None or not pf.exists:
-        raise InstallError("A pasta da plataforma não existe. Ajuste em Ajustes → Pastas de ROMs.")
+        raise InstallError(_("A pasta da plataforma não existe. Ajuste em Ajustes → Pastas de ROMs."))
 
     archive_ext = "." + kind if kind != "gz" else ".gz"
     if platform_id == "arcade":
         if archive_ext not in pf.extensions:
-            raise InstallError("O Arcade desta instalação não aceita %s." % archive_ext)
+            raise InstallError(_("O Arcade desta instalação não aceita %s.") % archive_ext)
         name = filename if _ext(filename) == archive_ext else os.path.splitext(filename)[0] + archive_ext
-        return Plan("as_is", pf, [(None, os.path.join(pf.path, name))], "Romset mantido compactado."), kind
+        return Plan("as_is", pf, [(None, os.path.join(pf.path, name))], _("Romset mantido compactado.")), kind
 
     accepts_archive = archive_ext in pf.extensions
     if kind == "rar" and not accepts_archive:
-        raise InstallError("Arquivos .rar não podem ser extraídos aqui e %s não aceita .rar." % pf.platform.name)
+        raise InstallError(_("Arquivos .rar não podem ser extraídos aqui e %s não aceita .rar.") % pf.platform.name)
     if extract is None:
         raise NeedsChoice(kind, accepts_archive)
     if extract is False:
         if not accepts_archive:
-            raise InstallError("%s não aceita arquivos %s: é preciso extrair." % (pf.platform.name, archive_ext))
+            raise InstallError(_("%s não aceita arquivos %s: é preciso extrair.") % (pf.platform.name, archive_ext))
         name = filename if _ext(filename) == archive_ext else filename + archive_ext
-        return Plan("as_is", pf, [(None, os.path.join(pf.path, name))], "Mantido compactado (%s)." % archive_ext), kind
+        return Plan("as_is", pf, [(None, os.path.join(pf.path, name))], _("Mantido compactado (%s).") % archive_ext), kind
 
     members = [m for m in list_members(file_path, kind) if _safe_member(m.name)]
     useful = [m for m in members if not _is_junk(m.name)]
     if not useful:
-        raise InstallError("O arquivo compactado não tem nenhum arquivo de jogo (só documentos/imagens).")
+        raise InstallError(_("O arquivo compactado não tem nenhum arquivo de jogo (só documentos/imagens)."))
     valid = [m for m in useful if _ext(m.name) in pf.extensions and _ext(m.name) not in ARCHIVE_EXTS]
     if not valid:
         # talvez a ROM seja de outra plataforma (ex.: .gbc numa lista de GB)
@@ -299,9 +300,9 @@ def make_plan(file_path, filename, title, platform_id, platforms, extract=None):
     if not valid:
         if archive_ext in pf.extensions:
             return Plan("as_is", pf, [(None, os.path.join(pf.path, filename))],
-                        "A plataforma aceita o arquivo compactado."), kind
+                        _("A plataforma aceita o arquivo compactado.")), kind
         found = ", ".join(sorted(set(_ext(m.name) or "?" for m in useful))) or "nada"
-        raise InstallError("Nenhum arquivo aceito por %s dentro do compactado (encontrado: %s)."
+        raise InstallError(_("Nenhum arquivo aceito por %s dentro do compactado (encontrado: %s).")
                            % (pf.platform.name, found))
 
     total = sum(m.size for m in useful)
@@ -319,7 +320,7 @@ def make_plan(file_path, filename, title, platform_id, platforms, extract=None):
     for m, n in zip(useful, names):
         rel = n.split("/", 1)[1] if strip else n
         items.append((m.name, os.path.join(pf.path, folder, *rel.split("/"))))
-    plan = Plan("folder", pf, items, "Vários arquivos: instalados na subpasta “%s”." % folder)
+    plan = Plan("folder", pf, items, _("Vários arquivos: instalados na subpasta “%s”.") % folder)
     plan.folder = os.path.join(pf.path, folder)
     return _with_size(plan, total), kind
 
@@ -344,7 +345,7 @@ def install(file_path, filename, title, platform_id, platforms, work_dir, rename
         if plan.mode == "folder":
             new_folder = _renamed(plan.folder)
             plan.items = [(m, new_folder + d[len(plan.folder):]) for m, d in plan.items]
-            plan.note = "Instalado na subpasta “%s”." % os.path.basename(new_folder)
+            plan.note = _("Instalado na subpasta “%s”.") % os.path.basename(new_folder)
         else:
             plan.items = [(m, _renamed(d) if os.path.exists(d) else d) for m, d in plan.items]
 
@@ -352,7 +353,7 @@ def install(file_path, filename, title, platform_id, platforms, work_dir, rename
     need = getattr(plan, "size", 0) or (os.path.getsize(file_path) if plan.mode == "as_is" else 0)
     free = shutil.disk_usage(plan.pf.path).free
     if plan.mode != "as_is" and need + SAFETY > free:
-        raise InstallError("Espaço insuficiente para extrair: precisa de %s, livres %s."
+        raise InstallError(_("Espaço insuficiente para extrair: precisa de %s, livres %s.")
                            % (titles.human_size(need), titles.human_size(free)))
 
     # extração temporária (mesma partição do download)
@@ -363,8 +364,8 @@ def install(file_path, filename, title, platform_id, platforms, work_dir, rename
     else:
         tmp = os.path.join(work_dir, "extraindo-%s" % os.getpid())
         shutil.rmtree(tmp, ignore_errors=True)
-        extract_members(file_path, kind, [m for m, _ in plan.items], tmp, check)
-        for m, _ in plan.items:
+        extract_members(file_path, kind, [m for m, __ in plan.items], tmp, check)
+        for m, __ in plan.items:
             sources[m] = os.path.join(tmp, *_safe_member(m).split("/"))
             if kind == "gz":
                 sources[m] = os.path.join(tmp, m)
@@ -382,7 +383,7 @@ def install(file_path, filename, title, platform_id, platforms, work_dir, rename
         if conflicts:
             raise Conflict(conflicts)
         if same and len(same) == len(plan.items):
-            return [d for _, d in plan.items], "Já estava instalado (mesmo conteúdo).", True
+            return [d for __, d in plan.items], _("Já estava instalado (mesmo conteúdo)."), True
 
         installed = []
         for m, dest in plan.items:

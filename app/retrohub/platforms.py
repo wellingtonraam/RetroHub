@@ -7,6 +7,7 @@ Ordem de resolução para cada plataforma:
 
 Este módulo só LÊ o sistema de arquivos. Nada é criado, movido ou apagado.
 """
+from .i18n import _
 import logging
 import os
 import re
@@ -147,11 +148,11 @@ class PlatformFolder(object):
     @property
     def status(self):
         if not self.path:
-            return "não encontrada"
+            return _("não encontrada")
         if not self.exists:
-            return "pasta não existe"
+            return _("pasta não existe")
         if not self.writable:
-            return "somente leitura"
+            return _("somente leitura")
         return "ok"
 
 
@@ -205,7 +206,7 @@ def resolve(es_systems, rom_roots, overrides):
         # sem duplicatas, preferindo pastas que existem
         found.sort(key=lambda f: (0 if os.path.isdir(f[1]) else 1, f[0]))
         seen = []
-        for _, path, source, sysobj in found:
+        for __, path, source, sysobj in found:
             if path in seen:
                 continue
             seen.append(path)
@@ -232,7 +233,7 @@ def resolve(es_systems, rom_roots, overrides):
                              else list(p.default_extensions))
         result[p.id] = pf
         log.info("plataforma %-12s -> %s [%s]%s", p.id, pf.path, pf.source,
-                 (" outras: %s" % pf.candidates) if pf.candidates else "")
+                 (_(" outras: %s") % pf.candidates) if pf.candidates else "")
     return result
 
 

@@ -5,6 +5,7 @@
 - Limite de tamanho para não estourar a RAM do console.
 - Erros classificados: offline, http, timeout, tls.
 """
+from .i18n import _
 import gzip
 import io
 import logging
@@ -70,40 +71,40 @@ def get(url, etag=None, last_modified=None, timeout=DEFAULT_TIMEOUT, max_bytes=M
     except urllib.error.HTTPError as e:
         if e.code == 304:
             return Response(304, e.headers, b"", url)
-        raise NetError("http", "HTTP %d em %s" % (e.code, url), e.code)
+        raise NetError("http", _("HTTP %d em %s") % (e.code, url), e.code)
     except urllib.error.URLError as e:
         reason = e.reason
         if isinstance(reason, ssl.SSLError):
-            raise NetError("tls", "Falha de TLS: %s" % reason)
+            raise NetError("tls", _("Falha de TLS: %s") % reason)
         if isinstance(reason, socket.timeout):
-            raise NetError("timeout", "Tempo esgotado")
-        raise NetError("offline", "Sem conexão: %s" % reason)
+            raise NetError("timeout", _("Tempo esgotado"))
+        raise NetError("offline", _("Sem conexão: %s") % reason)
     except socket.timeout:
-        raise NetError("timeout", "Tempo esgotado")
+        raise NetError("timeout", _("Tempo esgotado"))
     except ssl.SSLError as e:
-        raise NetError("tls", "Falha de TLS: %s" % e)
+        raise NetError("tls", _("Falha de TLS: %s") % e)
     with resp:
         length = resp.headers.get("Content-Length")
         if length and length.isdigit() and int(length) > max_bytes:
-            raise NetError("too_large", "Arquivo grande demais (%s bytes)" % length)
+            raise NetError("too_large", _("Arquivo grande demais (%s bytes)") % length)
         chunks, total = [], 0
         while True:
             try:
                 chunk = resp.read(65536)
             except socket.timeout:
-                raise NetError("timeout", "Tempo esgotado durante a leitura")
+                raise NetError("timeout", _("Tempo esgotado durante a leitura"))
             if not chunk:
                 break
             total += len(chunk)
             if total > max_bytes:
-                raise NetError("too_large", "Resposta maior que %d MB" % (max_bytes // (1024 * 1024)))
+                raise NetError("too_large", _("Resposta maior que %d MB") % (max_bytes // (1024 * 1024)))
             chunks.append(chunk)
         body = b"".join(chunks)
         if (resp.headers.get("Content-Encoding") or "").lower() == "gzip":
             try:
                 body = gzip.GzipFile(fileobj=io.BytesIO(body)).read()
             except (OSError, EOFError) as e:
-                raise NetError("invalid", "gzip inválido: %s" % e)
+                raise NetError("invalid", _("gzip inválido: %s") % e)
         return Response(resp.status, resp.headers, body, resp.geturl())
 
 
@@ -154,19 +155,19 @@ class Session(object):
                 self._conns.pop(key, None)
                 continue
             if len(body) > max_bytes:
-                raise NetError("too_large", "Resposta grande demais")
+                raise NetError("too_large", _("Resposta grande demais"))
             if resp.status in (301, 302, 303, 307, 308):
                 return get(url, max_bytes=max_bytes, headers=headers)     # redirecionamento: caminho simples
             if resp.status >= 400:
-                raise NetError("http", "HTTP %d em %s" % (resp.status, url), resp.status)
+                raise NetError("http", _("HTTP %d em %s") % (resp.status, url), resp.status)
             if (resp.getheader("Content-Encoding") or "").lower() == "gzip":
                 body = gzip.GzipFile(fileobj=io.BytesIO(body)).read()
             return Response(resp.status, dict(resp.getheaders()), body, url)
         if isinstance(last, socket.timeout):
-            raise NetError("timeout", "Tempo esgotado")
+            raise NetError("timeout", _("Tempo esgotado"))
         if isinstance(last, ssl.SSLError):
-            raise NetError("tls", "Falha de TLS: %s" % last)
-        raise NetError("offline", "Sem conexão: %s" % last)
+            raise NetError("tls", _("Falha de TLS: %s") % last)
+        raise NetError("offline", _("Sem conexão: %s") % last)
 
     def close(self):
         for c in self._conns.values():
@@ -183,9 +184,9 @@ def head(url, timeout=15):
     try:
         resp = urllib.request.urlopen(req, timeout=timeout, context=ssl_context())
     except urllib.error.HTTPError as e:
-        raise NetError("http", "HTTP %d em %s" % (e.code, url), e.code)
+        raise NetError("http", _("HTTP %d em %s") % (e.code, url), e.code)
     except (urllib.error.URLError, socket.timeout, ssl.SSLError) as e:
-        raise NetError("offline", "Sem conexão: %s" % e)
+        raise NetError("offline", _("Sem conexão: %s") % e)
     with resp:
         length = resp.headers.get("Content-Length")
         size = int(length) if length and length.isdigit() else None
@@ -199,7 +200,7 @@ def _get_file(path, max_bytes):
         with open(path, "rb") as f:
             body = f.read(max_bytes + 1)
     except OSError as e:
-        raise NetError("offline", "Não foi possível ler %s: %s" % (path, e.strerror))
+        raise NetError("offline", _("Não foi possível ler %s: %s") % (path, e.strerror))
     if len(body) > max_bytes:
-        raise NetError("too_large", "Arquivo grande demais")
+        raise NetError("too_large", _("Arquivo grande demais"))
     return Response(200, {}, body, path)

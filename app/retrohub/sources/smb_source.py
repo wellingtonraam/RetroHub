@@ -6,6 +6,7 @@ A plataforma de cada arquivo vem do nome de uma das pastas do caminho
 reconhecível são ignorados. O título é o nome do arquivo (padrão No-Intro dá
 capa, ano e gênero pelo catálogo libretro).
 """
+from ..i18n import _
 import os
 import time
 
@@ -69,7 +70,7 @@ def entries_to_items(server, base, entries):
             "file_size": e.size,
             "size_label": titles.human_size(e.size),
             "upload_date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(e.mtime)) if e.mtime else None,
-            "extra": {"filename": name, "catalog": "Samba (%s)" % (server.name or server.host)},
+            "extra": {"filename": name, "catalog": _("Samba (%s)") % (server.name or server.host)},
         })
     return items, skipped
 
@@ -87,9 +88,9 @@ def fetch(src, store, report, full=True, sink=None, registry=None):
     from .. import net
     host, share, base = smb.parse_smb_url(src["url"])
     server = registry.for_url(src["url"]) if registry else smb.Server(host=host, share=share)
-    report("Conectando em //%s/%s…" % (host, share), None)
+    report(_("Conectando em //%s/%s…") % (host, share), None)
     transport = smb.transport_for(server)
-    res = FetchResult(name="Samba: %s" % (server.name or host))
+    res = FetchResult(name=_("Samba: %s") % (server.name or host))
     collected, batch, seen = [], [], set()
     stats = {"files": 0, "skipped": 0}
     last = [time.time()]

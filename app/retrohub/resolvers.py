@@ -4,6 +4,7 @@ Inspirado nos "hosters" do Hydra: cada resolvedor diz se reconhece a URI e
 devolve a URL final (e hashes, quando o serviço informa). Hosts com captcha,
 espera obrigatória ou login não são automatizados.
 """
+from .i18n import _
 import json
 import logging
 import os
@@ -45,7 +46,7 @@ class ArchiveOrg(object):
         p = urllib.parse.urlparse(uri)
         parts = [urllib.parse.unquote(x) for x in p.path.split("/") if x]
         if len(parts) < 3:
-            raise Unsupported("Link do archive.org sem nome de arquivo.")
+            raise Unsupported(_("Link do archive.org sem nome de arquivo."))
         ident, fname = parts[1], "/".join(parts[2:])
         url = "https://archive.org/download/%s/%s" % (urllib.parse.quote(ident), urllib.parse.quote(fname))
         hashes, size = {}, None
@@ -102,7 +103,7 @@ class LocalFile(object):
     def resolve(self, uri):
         path = uri[7:] if uri.startswith("file://") else uri
         if not os.path.isfile(path):
-            raise Unsupported("Arquivo local não encontrado: %s" % path)
+            raise Unsupported(_("Arquivo local não encontrado: %s") % path)
         return Resolved(path, os.path.basename(path), os.path.getsize(path), local=True)
 
 
@@ -111,8 +112,8 @@ RESOLVERS = [SmbFile(), ArchiveOrg(), Direct(), LocalFile()]
 
 def resolve(uri):
     if uri.startswith("magnet:") or uri.lower().endswith(".torrent"):
-        raise Unsupported("Torrent ainda não é suportado no console.")
+        raise Unsupported(_("Torrent ainda não é suportado no console."))
     for r in RESOLVERS:
         if r.handles(uri):
             return r.resolve(uri)
-    raise Unsupported("Tipo de link não suportado: %s" % uri.split(":", 1)[0])
+    raise Unsupported(_("Tipo de link não suportado: %s") % uri.split(":", 1)[0])

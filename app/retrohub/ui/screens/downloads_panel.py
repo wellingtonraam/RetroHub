@@ -1,4 +1,5 @@
 """Aba Downloads: fila com progresso, velocidade, tempo restante e ações."""
+from ...i18n import _
 import json
 import os
 
@@ -49,38 +50,38 @@ def status_line(row, lv):
     if st == "downloading":
         bits = []
         if total:
-            bits.append("%s de %s" % (titles.human_size(got) or "0 B", size))
+            bits.append(_("%s de %s") % (titles.human_size(got) or "0 B", size))
         elif got:
             bits.append(titles.human_size(got))
         if lv and lv.speed > 0:
             bits.append("%s/s" % titles.human_size(int(lv.speed)))
         eta = fmt_time(lv.eta) if lv else None
         if eta:
-            bits.append("faltam %s" % eta)
-        return "  ·  ".join(bits) or "Conectando…"
+            bits.append(_("faltam %s") % eta)
+        return "  ·  ".join(bits) or _("Conectando…")
     if st == "verifying":
-        return "Conferindo checksum…"
+        return _("Conferindo checksum…")
     if st == "queued":
-        return "Aguardando a vez" + ((" · %s" % size) if size else "")
+        return _("Aguardando a vez") + ((" · %s" % size) if size else "")
     if st == "paused":
         pct = (" · %d%%" % (100 * got // total)) if total else ""
-        return "Pausado em %s%s" % (titles.human_size(got) or "0 B", pct)
-    chk = "checksum conferido" if row["verified"] == 1 else "sem checksum na fonte"
+        return _("Pausado em %s%s") % (titles.human_size(got) or "0 B", pct)
+    chk = _("checksum conferido") if row["verified"] == 1 else _("sem checksum na fonte")
     if st == "completed":
         return "%s · %s · pressione A para instalar" % (size or "", chk)
     if st in ("install_pending", "installing"):
-        return "Extraindo e copiando para %s…" % (row["dest_dir"] or "a pasta da plataforma")
+        return _("Extraindo e copiando para %s…") % (row["dest_dir"] or _("a pasta da plataforma"))
     if st == "installed":
         paths = json.loads(row["installed_paths"] or "[]")
         where = os.path.relpath(paths[0], os.path.dirname(row["dest_dir"])) if paths and row["dest_dir"] else ""
-        extra_n = (" (+%d arquivos)" % (len(paths) - 1)) if len(paths) > 1 else ""
+        extra_n = (_(" (+%d arquivos)") % (len(paths) - 1)) if len(paths) > 1 else ""
         return "%s%s · %s" % (where.replace("\\", "/"), extra_n, chk)
     if st == "awaiting_choice":
         return "%s · baixado · pressione A para escolher extrair ou manter compactado" % (size or "")
     if st == "uninstalled":
-        return "Arquivos instalados foram apagados"
+        return _("Arquivos instalados foram apagados")
     if st in ("failed", "conflict", "install_failed"):
-        return row["error"] or "Erro desconhecido"
+        return row["error"] or _("Erro desconhecido")
     return ""
 
 
@@ -123,7 +124,7 @@ class DownloadsPanel(Panel):
         elif action == "x":
             k = self.app.downloads.clear_finished()
             self.refresh()
-            self.app.toast("%d item(ns) removido(s) da lista" % k if k else "Nada para limpar")
+            self.app.toast(_("%d item(ns) removido(s) da lista") % k if k else _("Nada para limpar"))
         else:
             return False
         return True
@@ -132,22 +133,22 @@ class DownloadsPanel(Panel):
         did = row["id"]
         dm = self.app.downloads
         st = row["status"]
-        info = [("Fonte", row["source_name"] or "—"), ("Arquivo", row["filename"] or "—"),
-                ("Endereço", row["url"] or json.loads(row["uris"])[0])]
+        info = [(_("Fonte"), row["source_name"] or "—"), (_("Arquivo"), row["filename"] or "—"),
+                (_("Endereço"), row["url"] or json.loads(row["uris"])[0])]
         paths = json.loads(row.get("installed_paths") or "[]")
         if paths:
-            info.append(("Instalado em", paths[0] + (" (+%d)" % (len(paths) - 1) if len(paths) > 1 else "")))
+            info.append((_("Instalado em"), paths[0] + (" (+%d)" % (len(paths) - 1) if len(paths) > 1 else "")))
         elif row["final_path"]:
-            info.append(("Baixado em", row["final_path"]))
+            info.append((_("Baixado em"), row["final_path"]))
         else:
-            info.append(("Pasta temporária", row["staging_dir"]))
+            info.append((_("Pasta temporária"), row["staging_dir"]))
         if row.get("install_note"):
-            info.append(("Observação", row["install_note"]))
-        info.append(("Destino", row["dest_dir"] or "—"))
+            info.append((_("Observação"), row["install_note"]))
+        info.append((_("Destino"), row["dest_dir"] or "—"))
         if row["got_sha1"]:
             info.append(("SHA1", row["got_sha1"]))
         if row["error"]:
-            info.append(("Erro", row["error"]))
+            info.append((_("Erro"), row["error"]))
 
         def act(fn, msg):
             def run():
@@ -157,31 +158,31 @@ class DownloadsPanel(Panel):
             return run
         opts = []
         if st in ("downloading", "queued", "verifying"):
-            opts.append(("Pausar", act(dm.pause, "Download pausado")))
-            opts.append(("Cancelar download", lambda: self._confirm_cancel(row)))
+            opts.append((_("Pausar"), act(dm.pause, _("Download pausado"))))
+            opts.append((_("Cancelar download"), lambda: self._confirm_cancel(row)))
         elif st == "paused":
-            opts.append(("Retomar", act(dm.resume, "Download retomado")))
-            opts.append(("Cancelar download", lambda: self._confirm_cancel(row)))
+            opts.append((_("Retomar"), act(dm.resume, _("Download retomado"))))
+            opts.append((_("Cancelar download"), lambda: self._confirm_cancel(row)))
         elif st in ("failed", "canceled"):
-            opts.append(("Tentar de novo", act(dm.retry, "Download na fila de novo")))
-            opts.append(("Remover da lista", act(dm.remove, "Removido da lista")))
+            opts.append((_("Tentar de novo"), act(dm.retry, _("Download na fila de novo"))))
+            opts.append((_("Remover da lista"), act(dm.remove, _("Removido da lista"))))
         elif st == "awaiting_choice":
             self._choose(row)
             return
         elif st == "completed":
-            opts.append(("Instalar agora", lambda: self._install(did)))
-            opts.append(("Apagar arquivo baixado", lambda: self._discard(row)))
+            opts.append((_("Instalar agora"), lambda: self._install(did)))
+            opts.append((_("Apagar arquivo baixado"), lambda: self._discard(row)))
         elif st == "conflict":
-            opts.append(("Instalar com outro nome (sem apagar o existente)", lambda: self._install(did, True)))
-            opts.append(("Apagar arquivo baixado", lambda: self._discard(row)))
+            opts.append((_("Instalar com outro nome (sem apagar o existente)"), lambda: self._install(did, True)))
+            opts.append((_("Apagar arquivo baixado"), lambda: self._discard(row)))
         elif st == "install_failed":
-            opts.append(("Tentar instalar de novo", lambda: self._install(did)))
-            opts.append(("Apagar arquivo baixado", lambda: self._discard(row)))
+            opts.append((_("Tentar instalar de novo"), lambda: self._install(did)))
+            opts.append((_("Apagar arquivo baixado"), lambda: self._discard(row)))
         elif st == "installed":
-            opts.append(("Desinstalar (apaga os arquivos instalados)", lambda: self._confirm_uninstall(row)))
-            opts.append(("Remover da lista (o jogo continua instalado)", act(dm.remove, "Removido da lista")))
+            opts.append((_("Desinstalar (apaga os arquivos instalados)"), lambda: self._confirm_uninstall(row)))
+            opts.append((_("Remover da lista (o jogo continua instalado)"), act(dm.remove, _("Removido da lista"))))
         elif st == "uninstalled":
-            opts.append(("Remover da lista", act(dm.remove, "Removido da lista")))
+            opts.append((_("Remover da lista"), act(dm.remove, _("Removido da lista"))))
         self.app.push(ActionMenu(self.app, row["title"], opts, info=info))
 
     def _choose(self, row):
@@ -189,12 +190,12 @@ class DownloadsPanel(Panel):
         extra = json.loads(row["extra"] or "{}")
         kind = (extra.get("archive") or {}).get("kind", "zip")
         ask_extract(self.app, row["platform"], kind, lambda extract: self._install(row["id"], extract=extract),
-                    title="Instalar \u201c%s\u201d" % row["title"])
+                    title=_("Instalar \u201c%s\u201d") % row["title"])
 
     def _install(self, did, rename=False, extract=None):
         try:
             self.app.downloads.request_install(did, rename=rename, extract=extract)
-            self.app.toast("Instalando…")
+            self.app.toast(_("Instalando…"))
         except ValueError as e:
             self.app.toast(str(e), seconds=3.5)
         self.refresh()
@@ -203,10 +204,10 @@ class DownloadsPanel(Panel):
         def do():
             self.app.downloads.discard_file(row["id"])
             self.refresh()
-            self.app.toast("Arquivo baixado apagado")
-        self.app.push(ConfirmDialog(self.app, "Apagar arquivo baixado?",
-                                    "O arquivo de \u201c%s\u201d será apagado da pasta de downloads. "
-                                    "Nada instalado é afetado." % row["title"], do, yes="Apagar", danger=True))
+            self.app.toast(_("Arquivo baixado apagado"))
+        self.app.push(ConfirmDialog(self.app, _("Apagar arquivo baixado?"),
+                                    _("O arquivo de \u201c%s\u201d será apagado da pasta de downloads. "
+                                    "Nada instalado é afetado.") % row["title"], do, yes=_("Apagar"), danger=True))
 
     def _confirm_uninstall(self, row):
         paths = json.loads(row.get("installed_paths") or "[]")
@@ -215,25 +216,25 @@ class DownloadsPanel(Panel):
             n = self.app.downloads.uninstall(row["id"])
             self.refresh()
             self.app.toast("%d arquivo(s) apagado(s)" % n)
-        self.app.push(ConfirmDialog(self.app, "Desinstalar?",
-                                    "Apaga só o que o RetroHub instalou: %d arquivo(s) de \u201c%s\u201d. "
-                                    "Saves e outros arquivos não são tocados." % (len(paths), row["title"]),
-                                    do, yes="Desinstalar", danger=True))
+        self.app.push(ConfirmDialog(self.app, _("Desinstalar?"),
+                                    _("Apaga só o que o RetroHub instalou: %d arquivo(s) de \u201c%s\u201d. "
+                                    "Saves e outros arquivos não são tocados.") % (len(paths), row["title"]),
+                                    do, yes=_("Desinstalar"), danger=True))
 
     def _confirm_cancel(self, row):
         def do():
             self.app.downloads.cancel(row["id"])
             self.refresh()
-            self.app.toast("Download cancelado")
-        self.app.push(ConfirmDialog(self.app, "Cancelar download?",
-                                    "A parte já baixada de “%s” será apagada." % row["title"],
-                                    do, yes="Cancelar download", no="Voltar", danger=True))
+            self.app.toast(_("Download cancelado"))
+        self.app.push(ConfirmDialog(self.app, _("Cancelar download?"),
+                                    _("A parte já baixada de “%s” será apagada.") % row["title"],
+                                    do, yes=_("Cancelar download"), no=_("Voltar"), danger=True))
 
     def draw(self, g, x, y, w, h):
         W.panel(g, x, y, w, h)
         if not self.rows:
-            W.empty_state(g, x, y, w, h, "Nenhum download", "Abra um jogo em Explorar ou Pesquisa e pressione "
-                          "A em uma opção de download.")
+            W.empty_state(g, x, y, w, h, _("Nenhum download"), _("Abra um jogo em Explorar ou Pesquisa e pressione "
+                          "A em uma opção de download."))
             return
         visible = max(1, (h - 16) // self.ROW_H)
         if self.sel < self.scroll:
@@ -260,7 +261,7 @@ class DownloadsPanel(Panel):
             tx = x + 112
             label, color = STATUS.get(row["status"], (row["status"], T.MUTED))
             right = x + w - 28
-            lw, _ = g.measure(label, T.FONT_SEMI, 15)
+            lw, __ = g.measure(label, T.FONT_SEMI, 15)
             g.rrect(right - lw - 22, ry + 10, lw + 22, 26, 13, (color[0], color[1], color[2], 50))
             g.text(label, right - 11, ry + 23, T.FONT_SEMI, 15, color, align="right", valign="middle")
             g.text(row["title"], tx, ry + 8, T.FONT_SEMI, 21, T.TEXT, max_w=right - lw - 40 - tx)
@@ -282,4 +283,4 @@ class DownloadsPanel(Panel):
             ry += self.ROW_H
 
     def hints(self):
-        return [("A", "Opções"), ("X", "Limpar concluídos")]
+        return [("A", _("Opções")), ("X", _("Limpar concluídos"))]

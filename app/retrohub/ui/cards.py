@@ -1,4 +1,5 @@
 """Cartões de jogo com capa (usados em Início, Explorar e Pesquisa)."""
+from ..i18n import _
 from . import theme as T
 from ..catalog import cover_urls
 from ..platforms import BY_ID
@@ -27,7 +28,7 @@ def cover(g, app, result, x, y, w, h, radius=10, fit="contain", bg=None):
     g.text(label, x + w // 2, y + h // 2 - 8, T.FONT_PIXEL, 14 if w > 80 else 10,
            (color[0], color[1], color[2], 160), align="center", valign="middle")
     if urls and not app.images.is_missing(urls):
-        g.text("carregando…", x + w // 2, y + h // 2 + 18, T.FONT_BODY, 13, T.DIM, align="center", valign="middle")
+        g.text(_("carregando…"), x + w // 2, y + h // 2 + 18, T.FONT_BODY, 13, T.DIM, align="center", valign="middle")
     return False
 
 
@@ -36,7 +37,7 @@ def platform_tag(g, x, y, pid, h=22):
     if not p:
         return 0
     c = p.color
-    tw, _ = g.measure(p.short, T.FONT_BOLD, 13)
+    tw, __ = g.measure(p.short, T.FONT_BOLD, 13)
     w = tw + 14
     g.rrect(x, y, w, h, 6, c)
     light = (c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114) > 150

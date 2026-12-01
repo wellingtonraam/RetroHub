@@ -1,4 +1,5 @@
 """Visualizador de imagens em tela cheia (abre com SELECT em Explorar e na página do jogo)."""
+from ...i18n import _
 from . import Screen
 from .. import theme as T
 
@@ -26,7 +27,7 @@ class ImageViewer(Screen):
         g.rect(0, 0, T.W, T.H, (0, 0, 0, 255))
         area_h = T.H - T.FOOTER_H
         if not self.images:
-            g.text("Nenhuma imagem disponível.", T.W // 2, area_h // 2, T.FONT_SEMI, 22, T.MUTED,
+            g.text(_("Nenhuma imagem disponível."), T.W // 2, area_h // 2, T.FONT_SEMI, 22, T.MUTED,
                    align="center", valign="middle")
             return
         urls = self.images[self.idx]
@@ -34,10 +35,10 @@ class ImageViewer(Screen):
         if im is not None:
             g.image(im, 0, 0, T.W, area_h, fit="contain")
         elif self.app.images.is_missing(urls):
-            g.text("Imagem indisponível.", T.W // 2, area_h // 2, T.FONT_SEMI, 22, T.MUTED,
+            g.text(_("Imagem indisponível."), T.W // 2, area_h // 2, T.FONT_SEMI, 22, T.MUTED,
                    align="center", valign="middle")
         else:
-            g.text("Carregando…", T.W // 2, area_h // 2, T.FONT_SEMI, 22, T.MUTED, align="center", valign="middle")
+            g.text(_("Carregando…"), T.W // 2, area_h // 2, T.FONT_SEMI, 22, T.MUTED, align="center", valign="middle")
         # pré-carrega as vizinhas
         n = len(self.images)
         if n > 1:
@@ -52,5 +53,5 @@ class ImageViewer(Screen):
 
     def hints(self):
         if len(self.images) > 1:
-            return [("ESQ/DIR", "Trocar imagem"), ("B", "Fechar")]
-        return [("B", "Fechar")]
+            return [("ESQ/DIR", _("Trocar imagem")), ("B", _("Fechar"))]
+        return [("B", _("Fechar"))]
